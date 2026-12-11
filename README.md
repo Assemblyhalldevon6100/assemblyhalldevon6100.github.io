@@ -63,7 +63,14 @@ node scripts/collector/collect.mjs --discover       # + اكتشاف منظّم�
 
 ## اقتراحات الزوار
 
-زر «اقترح فعالية» يفتح نافذة (اسم + رابط) ثم صفحة GitHub جاهزة التعبئة (قالب `suggest-event.yml`، يلزم حساب GitHub مجاني).
+زر «اقترح فعالية» يفتح نافذة (اسم + رابط) ويرسلها الزائر مباشرةً دون حساب، عبر وسيط صغير `worker/suggest-worker.js`
+(Cloudflare Worker مجاني) ينشئ issue في المستودع. الإعداد مرة واحدة:
+1. Cloudflare ← Workers ← Create ← الصق محتوى `suggest-worker.js`.
+2. Settings ← Variables: `REPO` = `lama-alharbi-lt/lama-alharbi-lt.github.io`، و`ALLOWED_ORIGIN` = `https://lama-alharbi-lt.github.io`.
+3. Secret باسم `GITHUB_TOKEN`: توكن GitHub دقيق الصلاحيات (Fine-grained) على هذا المستودع فقط، صلاحية واحدة: Issues ← Read and write.
+4. في GitHub: Settings ← Variables ← `SUGGEST_ENDPOINT` = عنوان الـ Worker. أعد النشر ليظهر الإرسال المباشر.
+
+قبل ضبط `SUGGEST_ENDPOINT` تفتح النافذة نموذج GitHub (قالب `suggest-event.yml`) كحل بديل.
 عند فتح الـ issue يعمل `.github/workflows/suggestion.yml`:
 
 1. يفحص الرابط (`checkSuggestedUrl` في `collect.mjs`): https فقط، لا IP ولا منفذ ولا بيانات دخول ولا نطاق محلي أو مموّه،

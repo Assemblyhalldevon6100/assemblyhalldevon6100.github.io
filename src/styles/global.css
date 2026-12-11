@@ -461,6 +461,11 @@ dialog#suggest-dlg[open] { animation: dlg-in 0.35s var(--spring); }
 .dlg-err { margin: 0.4rem 0 0; padding: 0.55rem 0.8rem; border-radius: 12px; background: #fde8e8; color: #8a1c1c; font-size: 0.88rem; }
 .dlg-rules { margin: 0.6rem 0 0; padding-inline-start: 1.1rem; font-size: 0.82rem; line-height: 1.7; color: var(--ink-2); }
 .dlg-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+#suggest-form .hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+.dlg-done { padding: 2rem 1.6rem 1.6rem; text-align: center; display: grid; gap: 0.8rem; justify-items: center; }
+.dlg-done[hidden] { display: none; }
+.dlg-done h2 { margin: 0; font-size: 1.35rem; color: var(--n900); }
+.dlg-done p { margin: 0; line-height: 1.8; color: var(--ink-2); font-size: 0.95rem; }
 @keyframes dlg-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
 
 /* ---------- زر الحقوق اللامع ---------- */

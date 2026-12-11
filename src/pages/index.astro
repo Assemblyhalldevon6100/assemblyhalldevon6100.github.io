@@ -29,6 +29,8 @@ const clientData = events.map((e) => ({
   url: e.official_url, dateLabel: formatRange(e.start, e.end), suggested: !!e.suggested,
 }));
 const REPO = 'lama-alharbi-lt/lama-alharbi-lt.github.io'; // وجهة اقتراحات الزوار (GitHub Issues)
+// عنوان وسيط الإرسال (worker/suggest-worker.js). إن لم يُضبط نعود لفتح نموذج GitHub.
+const SUGGEST_ENDPOINT = import.meta.env.PUBLIC_SUGGEST_ENDPOINT || '';
 const clientConfig = { regions: REGIONS, cityRegion: CITY_REGION };
 
 // مدارات قسم الاشتراك: تطبيقات التقويم، المناطق، أنواع الفعاليات (النص الفارغ = نجمة صغيرة)
@@ -309,7 +311,7 @@ let wi = 0;
     </div>
   </footer>
 
-  <dialog id="suggest-dlg" aria-labelledby="sg-title" data-repo={REPO}>
+  <dialog id="suggest-dlg" aria-labelledby="sg-title" data-repo={REPO} data-endpoint={SUGGEST_ENDPOINT}>
     <form id="suggest-form" method="dialog" novalidate>
       <div class="dlg-head">
         <h2 id="sg-title">اقترح فعالية</h2>
@@ -320,16 +322,22 @@ let wi = 0;
       <input id="sg-name" name="name" type="text" maxlength="80" required autocomplete="off" placeholder="مثال: ملتقى التوظيف الجامعي" />
       <label for="sg-url">رابط الصفحة الرسمية</label>
       <input id="sg-url" name="url" type="url" inputmode="url" maxlength="300" required dir="ltr" autocomplete="off" placeholder="https://" />
+      <input class="hp" id="sg-hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <p class="dlg-err" id="sg-err" role="alert" hidden></p>
       <ul class="dlg-rules">
         <li>روابط https فقط، ومن موقع المنظّم نفسه (لا اختصارات ولا تويتر/لينكدإن/واتساب).</li>
-        <li>للإرسال نفتح لك صفحة GitHub (يلزم حساب مجاني) وتضغط عليها «Submit new issue».</li>
+        <li>لا نحتاج بياناتك الشخصية، ولا تظهر الفعالية قبل التحقق منها.</li>
       </ul>
       <div class="dlg-actions">
-        <button class="btn" type="submit">متابعة إلى GitHub <Icon name="external" size={16} /></button>
+        <button class="btn" type="submit" id="sg-send">{SUGGEST_ENDPOINT ? 'إرسال الاقتراح' : 'متابعة إلى GitHub'}</button>
         <button class="btn line" type="button" id="sg-cancel">إلغاء</button>
       </div>
     </form>
+    <div class="dlg-done" id="sg-done" hidden>
+      <h2>وصل اقتراحك، شكراً لك</h2>
+      <p>سنفحص الصفحة آلياً ونتأكد من التاريخ، وإن اجتازت الفحص ستظهر الفعالية في الموقع بوسم «اقتراح زائر» إلى أن نعتمدها.</p>
+      <button class="btn" type="button" id="sg-done-close">حسناً</button>
+    </div>
   </dialog>
 
   <script id="events-data" type="application/json" set:html={JSON.stringify(clientData)} />
@@ -582,15 +590,33 @@ let wi = 0;
       if (SG_BLOCKED.test(u.hostname.replace(/^www\./, ''))) return 'نحتاج صفحة المنظّم الرسمية، لا رابطاً مختصراً أو من منصة تواصل أو تجميع.';
       return null;
     }
-    const sgOpen = () => { sgErr.hidden = true; dlg.showModal(); sgName.focus(); };
+    const sgOpen = () => { sgErr.hidden = true; sgForm.hidden = false; $('sg-done').hidden = true; dlg.showModal(); sgName.focus(); };
     document.querySelectorAll('[data-suggest]').forEach((b) => b.addEventListener('click', sgOpen));
     $('sg-close').addEventListener('click', () => dlg.close());
     $('sg-cancel').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    sgForm.addEventListener('submit', (ev) => {
+    $('sg-done-close').addEventListener('click', () => dlg.close());
+    sgForm.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const msg = sgCheck();
       if (msg) { sgErr.textContent = msg; sgErr.hidden = false; return; }
+      const endpoint = dlg.dataset.endpoint;
+      if (endpoint) {
+        const send = $<HTMLButtonElement>('sg-send');
+        send.disabled = true; send.textContent = 'جارٍ الإرسال…'; sgErr.hidden = true;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ name: sgName.value.trim(), url: new URL(sgUrl.value.trim()).href, website: $<HTMLInputElement>('sg-hp').value }),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          sgForm.hidden = true; $('sg-done').hidden = false; sgForm.reset();
+        } catch {
+          sgErr.textContent = 'تعذّر الإرسال الآن. حاول بعد قليل.'; sgErr.hidden = false;
+        } finally { send.disabled = false; send.textContent = 'إرسال الاقتراح'; }
+        return;
+      }
       const q = new URLSearchParams({
         template: 'suggest-event.yml',
         title: `اقتراح: ${sgName.value.trim()}`,

@@ -52,6 +52,7 @@ jobs:
       - name: بناء الموقع
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          PUBLIC_SUGGEST_ENDPOINT: ${{ vars.SUGGEST_ENDPOINT }}
         run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
