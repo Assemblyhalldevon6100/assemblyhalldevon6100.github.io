@@ -468,6 +468,16 @@ async function main() {
   console.log(`\nالنتيجة: +${added} جديدة، ~${updated} معدّلة، =${unchanged} بلا تغيير، المجموع ${finalList.length}`);
   for (const s of report.sources) for (const r of s.rejected) console.log(`  ⚠ مرفوض [${s.id}] ${r.name}: ${r.reasons.join(' | ')}`);
 
+  // اقتراح كل فعالياته مكرّرة لفعاليات موجودة (دمجها dedupe مع مصدر أقوى): لا نحفظ شيئاً
+  if (suggestSrc && suggestEntry?.accepted > 0 && !finalList.some((e) => e.source_id === suggestSrc.id)) {
+    writeSuggestOut({
+      accepted: 0, duplicate: true,
+      reasons: ['هذه الفعالية موجودة لدينا أصلاً في الموقع بالتاريخ نفسه من مصدر آخر'],
+    });
+    console.log('= الفعالية موجودة أصلاً، لم يُحفظ شيء');
+    return;
+  }
+
   if (suggestSrc) {
     writeSuggestOut({
       accepted: suggestEntry?.accepted ?? 0,

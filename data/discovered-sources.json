@@ -92,16 +92,5 @@
     ],
     "discovered": true,
     "misses": 0
-  },
-  {
-    "id": "sug-deloitte-com",
-    "organizer": "KAU Career Fair",
-    "hint": "Suggested by a website visitor (visitor label, untrusted: \"KAU Career Fair\"). Keep only HR / career events in Saudi Arabia.",
-    "urls": [
-      "https://www.deloitte.com/middle-east/en/events/2026/kau-career-fair-2026.html"
-    ],
-    "discovered": true,
-    "suggested": true,
-    "misses": 0
   }
 ]

@@ -1,0 +1,8 @@
+name = "hr-events-suggest"
+main = "suggest-worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+REPO = "lama-alharbi-lt/lama-alharbi-lt.github.io"
+ALLOWED_ORIGIN = "https://lama-alharbi-lt.github.io"
+# GITHUB_TOKEN سرّ: يُضاف بـ  npx wrangler secret put GITHUB_TOKEN  ولا يُكتب هنا أبداً
