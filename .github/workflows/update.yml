@@ -3,7 +3,12 @@ name: تحديث الفعاليات ونشر الموقع
 on:
   schedule:
     - cron: '0 3 * * 1' # كل اثنين 06:00 بتوقيت الرياض
-  workflow_dispatch: # تشغيل يدوي من تبويب Actions
+  workflow_dispatch: # تشغيل يدوي من تبويب Actions (collect=false: إعادة بناء ونشر فقط)
+    inputs:
+      collect:
+        description: جمع الفعاليات قبل البناء
+        type: boolean
+        default: true
   push:
     branches: [main]
 
@@ -27,20 +32,21 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # الجمع يعمل في الجدولة واليدوي فقط، لا عند كل push
+      # الجمع يعمل في الجدولة واليدوي فقط (وليس عند push أو collect=false)
       - name: جمع الفعاليات من المصادر الرسمية
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.collect)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/collector/collect.mjs --discover
 
       - name: حفظ التغييرات في المستودع
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.collect)
         run: |
           git config user.name "events-bot"
           git config user.email "events-bot@users.noreply.github.com"
           git add src/data data
           git diff --cached --quiet || git commit -m "تحديث الفعاليات $(date -u +%F)"
+          git pull --rebase origin main
           git push
 
       - name: بناء الموقع

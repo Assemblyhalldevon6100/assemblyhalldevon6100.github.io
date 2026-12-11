@@ -11,7 +11,7 @@ export const GET: APIRoute = ({ params, site }) => {
   const region = slug === 'all' ? undefined : (slug as RegionId);
   // الاشتراك للقادمة فقط (+ ما انتهى خلال آخر 30 يوماً)، وإلا امتلأ تقويم المشترك بدورات قديمة
   const cutoff = new Date(Date.now() - 30 * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
-  const recent = events.filter((e) => e.end >= cutoff);
+  const recent = events.filter((e) => e.end >= cutoff && !e.suggested); // اقتراحات الزوار غير المعتمدة لا تدخل التقويم
   const list = region ? recent.filter((e) => e.region === region) : recent;
   return new Response(buildCalendar(list, calendarName(region), site), { headers: ICS_HEADERS });
 };

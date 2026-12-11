@@ -437,6 +437,51 @@ button { cursor: pointer; }
   48%, 100% { opacity: 0; transform: translateY(-10px) scale(0.96); }
 }
 
+/* ---------- اقترح فعالية ---------- */
+.nav-btn { font: inherit; font-weight: 500; color: var(--ink-2); background: none; border: 0; padding: 0.3rem 0.1rem; cursor: pointer; transition: color 0.2s; }
+.nav-btn:hover { color: var(--ink); }
+.suggest-cta { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem 2rem; flex-wrap: wrap; margin-top: 2.4rem; padding: 1.5rem 1.8rem;
+  border: 1.5px dashed var(--l300); border-radius: 22px; background: linear-gradient(135deg, #f6f3ff, #fff); }
+.suggest-cta h3 { margin: 0 0 0.3rem; font-size: 1.15rem; color: var(--n900); }
+.suggest-cta p { margin: 0; max-width: 46ch; font-size: 0.92rem; line-height: 1.7; color: var(--ink-2); }
+.tag.sug { background: #fff1d6; color: #7a4510; }
+
+dialog#suggest-dlg { width: min(94vw, 480px); padding: 0; border: 0; border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 30px 80px rgb(34 28 79 / 0.35); }
+dialog#suggest-dlg::backdrop { background: rgb(21 17 46 / 0.55); backdrop-filter: blur(4px); }
+dialog#suggest-dlg[open] { animation: dlg-in 0.35s var(--spring); }
+#suggest-form { padding: 1.6rem 1.6rem 1.4rem; display: grid; gap: 0.35rem; }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; }
+.dlg-head h2 { margin: 0; font-size: 1.4rem; color: var(--n900); }
+.dlg-x { font-size: 1.6rem; line-height: 1; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; background: var(--l50); color: var(--n900); cursor: pointer; }
+.dlg-x:hover { background: var(--l100, #ebe5ff); }
+.dlg-lead { margin: 0.2rem 0 0.6rem; font-size: 0.92rem; line-height: 1.7; color: var(--ink-2); }
+#suggest-form label { font-weight: 600; font-size: 0.92rem; margin-top: 0.5rem; }
+#suggest-form input { font: inherit; padding: 0.75rem 0.95rem; border: 1.5px solid var(--l300); border-radius: 14px; background: #fff; color: var(--ink); min-height: 46px; }
+#suggest-form input:focus-visible { outline: 3px solid var(--l400, #a99bf0); outline-offset: 1px; border-color: var(--l600); }
+.dlg-err { margin: 0.4rem 0 0; padding: 0.55rem 0.8rem; border-radius: 12px; background: #fde8e8; color: #8a1c1c; font-size: 0.88rem; }
+.dlg-rules { margin: 0.6rem 0 0; padding-inline-start: 1.1rem; font-size: 0.82rem; line-height: 1.7; color: var(--ink-2); }
+.dlg-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* ---------- زر الحقوق اللامع ---------- */
+.credit { display: flex; justify-content: center; margin: 1.6rem 0 0; }
+.shiny { position: relative; display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1.5rem; border-radius: 999px; overflow: hidden; isolation: isolate;
+  font-weight: 600; font-size: 0.98rem; letter-spacing: 0; text-decoration: none; direction: ltr; color: #fff;
+  background: linear-gradient(135deg, var(--n900), #3b2f86 55%, var(--n900));
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.14) inset, 0 10px 30px -8px rgb(59 47 134 / 0.7), 0 0 24px -4px rgb(169 155 240 / 0.55);
+  transition: transform 0.35s var(--spring), box-shadow 0.35s var(--ease); }
+.shiny::before { content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: inherit;
+  background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, #c9bdff 78%, #fff 86%, #c9bdff 94%, transparent); animation: shiny-spin 3.4s linear infinite; }
+.shiny::after { content: ''; position: absolute; inset: 2px; z-index: -1; border-radius: inherit; background: linear-gradient(135deg, var(--n900), #3b2f86 55%, var(--n900)); }
+.shiny > * { position: relative; }
+.shiny span { background: linear-gradient(110deg, #fff 30%, #d8d0ff 45%, #fff 60%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shiny-text 2.8s ease-in-out infinite; }
+.shiny:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.25) inset, 0 16px 38px -8px rgb(59 47 134 / 0.85), 0 0 36px -2px rgb(169 155 240 / 0.8); }
+.shiny:focus-visible { outline: 3px solid var(--l400, #a99bf0); outline-offset: 4px; }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes shiny-spin { to { --ang: 360deg; } }
+@keyframes shiny-text { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .shiny::before, .shiny span, dialog#suggest-dlg[open] { animation: none; } .shiny span { color: #fff; background: none; } }
+
 .site-foot { position: relative; overflow: hidden; border-top: 1px solid var(--line); padding: 2.2rem 0 1.5rem; color: var(--ink-2); font-size: 0.9rem; }
 .site-foot .mark {
   font-size: clamp(4rem, 17vw, 13rem); font-weight: 700; line-height: 1; margin: 1.2rem 0 -0.15em; text-align: center; user-select: none;

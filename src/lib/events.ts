@@ -26,6 +26,7 @@ export interface RawEvent {
   evidence?: string; // الجملة الحرفية من المصدر التي تحتوي التاريخ
   note?: string; // مثل: تعارض بين صفحتين رسميتين
   unverified?: boolean; // أُدخلت يدوياً ولم يمكن قراءة صفحة المنظّم آلياً
+  suggested?: boolean; // اقتراح زائر لم يُعتمد: يظهر بوسم، ويُستثنى من التقويم وأقرب فعالية
 }
 
 export interface HREvent extends RawEvent {

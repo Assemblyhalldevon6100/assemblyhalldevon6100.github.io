@@ -26,8 +26,9 @@ const allCities = Object.keys(CITY_REGION);
 const clientData = events.map((e) => ({
   id: e.id, name: e.name_ar, start: e.start, end: e.end, city: e.city,
   region: e.region, regionLabel: REGIONS[e.region], type: e.type, status: e.status,
-  url: e.official_url, dateLabel: formatRange(e.start, e.end),
+  url: e.official_url, dateLabel: formatRange(e.start, e.end), suggested: !!e.suggested,
 }));
+const REPO = 'lama-alharbi-lt/lama-alharbi-lt.github.io'; // وجهة اقتراحات الزوار (GitHub Issues)
 const clientConfig = { regions: REGIONS, cityRegion: CITY_REGION };
 
 // مدارات قسم الاشتراك: تطبيقات التقويم، المناطق، أنواع الفعاليات (النص الفارغ = نجمة صغيرة)
@@ -57,6 +58,7 @@ let wi = 0;
         <a href="#explore">الفعاليات</a>
         <a href="#regions">المناطق</a>
         <a href="#subscribe">التقويم</a>
+        <button class="nav-btn" type="button" data-suggest>اقترح فعالية</button>
       </div>
       <a class="btn sm" href="#subscribe">اشترك بالتقويم</a>
     </div>
@@ -206,8 +208,9 @@ let wi = 0;
                     <span class="tag live" hidden>جارية الآن</span>
                     <span class="tag ended" hidden={e.end >= todayRiyadh}>انتهت</span>
                     {e.demo && <span class="tag">تجريبي</span>}
+                    {e.suggested && <span class="tag sug">اقتراح زائر</span>}
                   </div>
-                  <h3>{e.official_url ? <a href={e.official_url} target="_blank" rel="noopener">{e.name_ar}</a> : e.name_ar}</h3>
+                  <h3>{e.official_url ? <a href={e.official_url} target="_blank" rel={e.suggested ? 'noopener nofollow ugc' : 'noopener'}>{e.name_ar}</a> : e.name_ar}</h3>
                   {e.name_en && <p class="en">{e.name_en}</p>}
                   <ul class="meta">
                     <li><Icon name="calendar" size={16} /> {formatRange(e.start, e.end)}</li>
@@ -215,7 +218,13 @@ let wi = 0;
                     {e.venue && <li><Icon name="venue" size={16} /> {e.venue}</li>}
                     {e.organizer && <li><Icon name="building" size={16} /> {e.organizer}</li>}
                   </ul>
-                  {e.status === 'tentative' && !e.demo && (
+                  {e.suggested && (
+                    <p class="ev-note">
+                      <Icon name="shield" size={15} />
+                      <span>اقتراح من زائر: وجدنا التاريخ مكتوباً في الصفحة المرفقة، لكن فريق الموقع لم يعتمد المصدر بعد. تأكد من المنظّم قبل الحضور.</span>
+                    </p>
+                  )}
+                  {e.status === 'tentative' && !e.demo && !e.suggested && (
                     <p class="ev-note">
                       <Icon name="shield" size={15} />
                       <span>
@@ -225,11 +234,11 @@ let wi = 0;
                     </p>
                   )}
                   <div class="ev-actions">
-                    {e.official_url && <a href={e.official_url} target="_blank" rel="noopener">الموقع الرسمي <Icon name="external" size={15} /></a>}
-                    <a href={`/events/${e.id}.ics`} download><Icon name="download" size={15} /> أضف للتقويم</a>
+                    {e.official_url && <a href={e.official_url} target="_blank" rel={e.suggested ? 'noopener nofollow ugc' : 'noopener'}>{e.suggested ? 'صفحة المصدر' : 'الموقع الرسمي'} <Icon name="external" size={15} /></a>}
+                    {!e.suggested && <a href={`/events/${e.id}.ics`} download><Icon name="download" size={15} /> أضف للتقويم</a>}
                     <span class="verified">
                       آخر تحقق: {e.last_verified}
-                      {e.source_url && <> · <a href={e.source_url} target="_blank" rel="noopener">المصدر</a></>}
+                      {e.source_url && !e.suggested && <> · <a href={e.source_url} target="_blank" rel="noopener">المصدر</a></>}
                     </span>
                   </div>
                 </div>
@@ -240,6 +249,14 @@ let wi = 0;
         ))}
         <p class="empty" id="empty" hidden>لا توجد فعاليات مطابقة. جرّب تغيير الفلاتر.</p>
       </div>
+
+      <aside class="suggest-cta" data-reveal aria-labelledby="sg-h">
+        <div>
+          <h3 id="sg-h">لم تجد فعالية تعرفها؟</h3>
+          <p>أرسل اسمها ورابط صفحتها الرسمية. نتحقق آلياً من أن التاريخ مكتوب في الصفحة نفسها قبل أن تظهر، ولا ننشر شيئاً دون هذا التحقق.</p>
+        </div>
+        <button class="btn" type="button" data-suggest><Icon name="plus" size={18} /> اقترح فعالية</button>
+      </aside>
     </section>
 
     <section class="wrap" id="subscribe" aria-labelledby="sub-h">
@@ -282,9 +299,38 @@ let wi = 0;
     <div class="wrap">
       التواريخ تُؤخذ من المواقع الرسمية للجهات المنظمة، ويظهر مع كل فعالية تاريخ آخر تحقق ورابط المصدر.
       المواعيد قد تتغير، فتأكد من الموقع الرسمي قبل الحضور.
+      <div class="credit">
+        <a class="shiny" href="https://www.linkedin.com/in/lamatalalalharbi/" target="_blank" rel="noopener noreferrer" aria-label="Created by Lama — صفحتي على لينكدإن (تفتح في نافذة جديدة)">
+          <Icon name="linkedin" size={18} />
+          <span>Created by Lama</span>
+        </a>
+      </div>
       <div class="mark" aria-hidden="true">فعاليات HR</div>
     </div>
   </footer>
+
+  <dialog id="suggest-dlg" aria-labelledby="sg-title" data-repo={REPO}>
+    <form id="suggest-form" method="dialog" novalidate>
+      <div class="dlg-head">
+        <h2 id="sg-title">اقترح فعالية</h2>
+        <button class="dlg-x" type="button" id="sg-close" aria-label="إغلاق">×</button>
+      </div>
+      <p class="dlg-lead">أرسل صفحة المنظّم الرسمية لفعالية HR في السعودية. تُفحص آلياً: التاريخ يجب أن يكون مكتوباً في الصفحة نفسها، وإلا لا تظهر.</p>
+      <label for="sg-name">اسم الفعالية</label>
+      <input id="sg-name" name="name" type="text" maxlength="80" required autocomplete="off" placeholder="مثال: ملتقى التوظيف الجامعي" />
+      <label for="sg-url">رابط الصفحة الرسمية</label>
+      <input id="sg-url" name="url" type="url" inputmode="url" maxlength="300" required dir="ltr" autocomplete="off" placeholder="https://" />
+      <p class="dlg-err" id="sg-err" role="alert" hidden></p>
+      <ul class="dlg-rules">
+        <li>روابط https فقط، ومن موقع المنظّم نفسه (لا اختصارات ولا تويتر/لينكدإن/واتساب).</li>
+        <li>للإرسال نفتح لك صفحة GitHub (يلزم حساب مجاني) وتضغط عليها «Submit new issue».</li>
+      </ul>
+      <div class="dlg-actions">
+        <button class="btn" type="submit">متابعة إلى GitHub <Icon name="external" size={16} /></button>
+        <button class="btn line" type="button" id="sg-cancel">إلغاء</button>
+      </div>
+    </form>
+  </dialog>
 
   <script id="events-data" type="application/json" set:html={JSON.stringify(clientData)} />
   <script id="events-config" type="application/json" set:html={JSON.stringify(clientConfig)} />
@@ -293,7 +339,7 @@ let wi = 0;
     type Ev = {
       id: string; name: string; start: string; end: string; city: string;
       region: string; regionLabel: string; type: string; status: string;
-      url: string | null; dateLabel: string;
+      url: string | null; dateLabel: string; suggested: boolean;
     };
     const data: Ev[] = JSON.parse(document.getElementById('events-data')!.textContent!);
     const cfg = JSON.parse(document.getElementById('events-config')!.textContent!) as {
@@ -425,7 +471,7 @@ let wi = 0;
     function renderNearest(today: string) {
       const box = $('nearest');
       if (timer) clearInterval(timer);
-      const pool = data.filter((e) => e.end >= today && e.status !== 'cancelled' &&
+      const pool = data.filter((e) => e.end >= today && e.status !== 'cancelled' && !e.suggested &&
         matches({ region: e.region, type: e.type, city: e.city, start: e.start, search: searchOf(e) }));
       box.replaceChildren();
       if (!pool.length) {
@@ -492,7 +538,7 @@ let wi = 0;
     // ---------- الهيرو: شارة أقرب فعالية + التقويم المرسوم ----------
     const monShort = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { month: 'long', timeZone: 'UTC' });
     function renderHero(today: string) {
-      const e = data.find((x) => x.end >= today && x.status !== 'cancelled');
+      const e = data.find((x) => x.end >= today && x.status !== 'cancelled' && !x.suggested);
       const live = $('hero-live');
       if (!e) { live.textContent = 'لا توجد فعاليات قادمة حالياً'; return; }
       const days = Math.ceil((startMs(e.start) - Date.now()) / 86_400_000);
@@ -518,6 +564,41 @@ let wi = 0;
       try { await navigator.clipboard.writeText(feedUrl()); btn.textContent = 'تم النسخ ✓'; }
       catch { prompt('انسخ الرابط:', feedUrl()); }
       setTimeout(() => (btn.innerHTML = old), 1800);
+    });
+
+    // ---------- اقتراح فعالية ----------
+    // فحص أوّلي في المتصفح فقط لراحة الزائر. الفحص الحقيقي يتم في الخادم (الجامع) ولا يُعتمد على هذا.
+    const dlg = document.getElementById('suggest-dlg') as HTMLDialogElement;
+    const sgForm = $<HTMLFormElement>('suggest-form');
+    const sgName = $<HTMLInputElement>('sg-name'), sgUrl = $<HTMLInputElement>('sg-url'), sgErr = $('sg-err');
+    const SG_BLOCKED = /(^|\.)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|lnkd\.in|wa\.me|t\.me|linktr\.ee|forms\.gle|linkedin\.com|twitter\.com|x\.com|facebook\.com|instagram\.com|youtube\.com|tiktok\.com|eventbrite\.com|10times\.com)$/i;
+    function sgCheck(): string | null {
+      const name = sgName.value.trim();
+      if (name.length < 3) return 'اكتب اسم الفعالية.';
+      let u: URL;
+      try { u = new URL(sgUrl.value.trim()); } catch { return 'الرابط غير صالح.'; }
+      if (u.protocol !== 'https:') return 'يجب أن يبدأ الرابط بـ https.';
+      if (!u.hostname.includes('.') || /^[\d.]+$/.test(u.hostname)) return 'استخدم رابط موقع المنظّم، لا عنوان IP.';
+      if (SG_BLOCKED.test(u.hostname.replace(/^www\./, ''))) return 'نحتاج صفحة المنظّم الرسمية، لا رابطاً مختصراً أو من منصة تواصل أو تجميع.';
+      return null;
+    }
+    const sgOpen = () => { sgErr.hidden = true; dlg.showModal(); sgName.focus(); };
+    document.querySelectorAll('[data-suggest]').forEach((b) => b.addEventListener('click', sgOpen));
+    $('sg-close').addEventListener('click', () => dlg.close());
+    $('sg-cancel').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    sgForm.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const msg = sgCheck();
+      if (msg) { sgErr.textContent = msg; sgErr.hidden = false; return; }
+      const q = new URLSearchParams({
+        template: 'suggest-event.yml',
+        title: `اقتراح: ${sgName.value.trim()}`,
+        event_name: sgName.value.trim(),
+        event_url: new URL(sgUrl.value.trim()).href,
+      });
+      window.open(`https://github.com/${dlg.dataset.repo}/issues/new?${q}`, '_blank', 'noopener');
+      dlg.close(); sgForm.reset();
     });
 
     // ---------- أحداث الفلاتر ----------
