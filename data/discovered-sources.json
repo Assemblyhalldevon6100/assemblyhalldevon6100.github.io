@@ -1,0 +1,62 @@
+[
+  {
+    "id": "disc-globallabormarketconference-com",
+    "organizer": "Ministry of Human Resources and Social Development (Saudi Arabia)",
+    "hint": "Discovered automatically (Global Labor Market Conference (GLMC) 2027 – 4th edition). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://globallabormarketconference.com"
+    ],
+    "discovered": true,
+    "misses": 2
+  },
+  {
+    "id": "disc-humancapabilityinitiative-org",
+    "organizer": "Human Capability Development Program (Saudi Vision 2030)",
+    "hint": "Discovered automatically (Human Capability Initiative (HCI) 2027). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://humancapabilityinitiative.org/en"
+    ],
+    "discovered": true,
+    "misses": 2
+  },
+  {
+    "id": "disc-ksa-hrleadersconference-com",
+    "organizer": "Corporate Event Solutions Ltd (HR Leaders Conference)",
+    "hint": "Discovered automatically (HR Leaders Conference Riyadh 2027). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://ksa.hrleadersconference.com/"
+    ],
+    "discovered": true,
+    "misses": 2
+  },
+  {
+    "id": "disc-exito-e-com",
+    "organizer": "Exito",
+    "hint": "Discovered automatically (HR World Summit Saudi Arabia 2027). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://exito-e.com/hrworldsummit/"
+    ],
+    "discovered": true,
+    "misses": 2
+  },
+  {
+    "id": "disc-mawsimi-hajjconfex-com",
+    "organizer": "Ministry of Hajj and Umrah (hosted at Umm Al-Qura University)",
+    "hint": "Discovered automatically (Careers Forum for Pilgrim Services (ملتقى الوظائف في خدمة ضيوف الرحمن / Mawsimi)). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://mawsimi.hajjconfex.com/"
+    ],
+    "discovered": true,
+    "misses": 0
+  },
+  {
+    "id": "disc-campusconnect-kaust-edu-sa",
+    "organizer": "KAUST Student Career Development",
+    "hint": "Discovered automatically (KAUST Career Fair (Spring & Fall)). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://campusconnect.kaust.edu.sa/SCD/career-fairs/"
+    ],
+    "discovered": true,
+    "misses": 2
+  }
+]

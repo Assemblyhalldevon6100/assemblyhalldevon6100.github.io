@@ -1,0 +1,204 @@
+---
+// أفق مدن السعودية بثلاث طبقات عمق متداخلة:
+// الخلفية (ضباب أبراج كثيفة) ← الوسطى (الفيصلية، برج جدة، برج الساعة، برج الالتواء، أبراج KAFD...)
+// ← الأمامية (برج المملكة بشكله الصحيح، برج الخبر المائي، برج الكرة المائي).
+// كل شيء SVG. الإحداثيات: عرض 1600 × ارتفاع 640، الأرض عند y=640.
+
+function rng(seed: number) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const r = rng(23);
+const H = 640;
+
+// ---------- الطبقة الخلفية: ضباب أبراج ----------
+const back = Array.from({ length: 78 }, (_, i) => {
+  const x = i * 21 + r() * 12 - 12;
+  const w = 20 + r() * 34;
+  const taper = 1 - 0.55 * (x / 1600);
+  const h = (130 + r() * 230) * taper;
+  const k = r();
+  return { x: +x.toFixed(1), w: +w.toFixed(1), h: +h.toFixed(1), kind: k < 0.28 ? 'slant' : k < 0.5 ? 'step' : 'flat' };
+});
+
+// نوافذ مضيئة تومض (تُوزَّع على بعض أبراج الخلفية)
+const lights = back
+  .filter((_, i) => i % 5 === 2)
+  .flatMap((b) =>
+    Array.from({ length: 3 }, () => ({
+      x: +(b.x + 4 + r() * (b.w - 9)).toFixed(1),
+      y: +(H - b.h + 14 + r() * Math.min(b.h - 40, 120)).toFixed(1),
+      d: +(r() * 5).toFixed(2),
+    })),
+  );
+
+// ---------- برج الالتواء: أجزاء متراكبة بإزاحة متناوبة ----------
+const twist = Array.from({ length: 8 }, (_, i) => {
+  const y = i * 38;
+  const a = Math.sin(i * 0.95) * 9, b = Math.sin((i + 1) * 0.95) * 9;
+  const w0 = 54 + Math.cos(i * 0.95) * 8, w1 = 54 + Math.cos((i + 1) * 0.95) * 8;
+  return `M${a.toFixed(1)} ${y}L${(a + w0).toFixed(1)} ${y}L${(b + w1).toFixed(1)} ${y + 39}L${b.toFixed(1)} ${y + 39}Z`;
+});
+
+// ---------- برج المملكة (مقاس محلي 150 × 560) ----------
+// الجسم مستطيل بزوايا علوية مدوّرة، وفتحة على شكل U عريضة من الأعلى مستديرة القاع،
+// وشريط علوي يغلق القمة (fill-rule: evenodd يثقب الفتحة).
+const KC_BODY =
+  'M9 0H141Q150 0 150 9V560H0V9Q0 0 9 0Z' +
+  'M20 34C22 140 50 226 75 238C100 226 128 140 130 34Z';
+const KC_RIM = 'M130 34C128 140 100 226 75 238'; // الحافة الداخلية اللامعة
+
+// ---------- برج الخبر المائي (مقاس محلي، المركز x=0) ----------
+const KHOBAR = {
+  skirt: 'M-84 300Q-16 262 -13 126H13Q16 262 84 300Z',
+  bowl: 'M-13 82Q-34 56 -74 32H74Q34 56 13 82Z',
+  dome: 'M-34 8Q-34 -30 0 -30Q34 -30 34 8Z',
+};
+// أضلاع القبة
+const ribs = Array.from({ length: 9 }, (_, i) => -64 + i * 16);
+---
+<div class="sky-wrap" aria-hidden="true">
+  <svg class="sky" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs>
+      <linearGradient id="sk-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8d0f8"/><stop offset="1" stop-color="#bfb4f1"/></linearGradient>
+      <linearGradient id="sk-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bdb1f2"/><stop offset="1" stop-color="#9487de"/></linearGradient>
+      <linearGradient id="sk-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8de6"/><stop offset="1" stop-color="#5e4fb3"/></linearGradient>
+      <linearGradient id="sk-kc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a99cec"/><stop offset=".5" stop-color="#7767cb"/><stop offset="1" stop-color="#53449f"/></linearGradient>
+      <linearGradient id="sk-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6c2"/><stop offset=".5" stop-color="#f4a259"/><stop offset="1" stop-color="#c9742a"/></linearGradient>
+      <linearGradient id="sk-khobar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfc6f8"/><stop offset="1" stop-color="#8a7cd9"/></linearGradient>
+      <pattern id="sk-win" width="7" height="14" patternUnits="userSpaceOnUse"><rect width="1.4" height="14" fill="#fff" opacity=".16"/><rect width="7" height="1" y="12" fill="#fff" opacity=".08"/></pattern>
+    </defs>
+
+    <!-- ===== الطبقة الخلفية ===== -->
+    <g class="lay" style="--d:6">
+      <g fill="url(#sk-far)" opacity=".7">
+        {back.map((b) =>
+          b.kind === 'slant' ? (
+            <polygon points={`${b.x},${H} ${b.x},${H - b.h} ${b.x + b.w},${H - b.h - b.w * 0.5} ${b.x + b.w},${H}`} />
+          ) : b.kind === 'step' ? (
+            <>
+              <rect x={b.x} y={H - b.h} width={b.w} height={b.h} />
+              <rect x={b.x + b.w * 0.2} y={H - b.h - 22} width={b.w * 0.6} height="24" />
+            </>
+          ) : (
+            <rect x={b.x} y={H - b.h} width={b.w} height={b.h} />
+          ),
+        )}
+      </g>
+      <g fill="#fff3dc">
+        {lights.map((l) => (
+          <rect class="win" x={l.x} y={l.y} width="2.6" height="3.6" rx=".6" style={`animation-delay:${l.d}s`} />
+        ))}
+      </g>
+    </g>
+
+    <!-- ===== الطبقة الوسطى ===== -->
+    <g class="lay" style="--d:12" fill="url(#sk-mid)" opacity=".92">
+      <!-- أبراج مركز الملك عبدالله المالي: شرائح مائلة القمة -->
+      <g transform={`translate(22 ${H - 330})`}><path d="M0 330V40L40 0V330Z"/><path d="M0 330V40L40 0V330Z" fill="url(#sk-win)"/></g>
+      <g transform={`translate(66 ${H - 410})`}><path d="M0 410V0L44 40V410Z"/><path d="M0 410V0L44 40V410Z" fill="url(#sk-win)"/></g>
+
+      <!-- برج جدة -->
+      <g transform={`translate(126 ${H - 610})`}>
+        <path d="M0 610L25 160L34 0L43 160L68 610Z"/>
+        <path d="M34 0V610" stroke="#fff" stroke-opacity=".28" stroke-width="1.2" fill="none"/>
+        <path d="M25 160L68 610M43 160L0 610" stroke="#fff" stroke-opacity=".12" stroke-width="1" fill="none"/>
+        <circle class="win blink" cx="34" cy="-2" r="2.8" fill="#ff7a7a"/>
+      </g>
+
+      <!-- برج الساعة (مكة المكرمة) -->
+      <g transform={`translate(318 ${H - 380})`}>
+        <rect x="0" y="210" width="30" height="170"/><rect x="90" y="210" width="30" height="170"/>
+        <rect x="40" y="96" width="40" height="284"/>
+        <rect x="16" y="76" width="88" height="86" rx="4"/>
+        <circle cx="60" cy="118" r="29" fill="#fff" opacity=".78"/>
+        <path d="M60 118V98M60 118L74 126" stroke="#6a5bb8" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <rect x="46" y="46" width="28" height="32"/>
+        <path d="M44 46Q60 6 76 46Z"/>
+        <rect x="59" y="-12" width="2.4" height="24"/>
+        <path d="M60 -14a7 7 0 1 0 7 10a5.6 5.6 0 1 1 -7 -10Z" fill="#f4a259"/>
+      </g>
+
+      <!-- برج الفيصلية: جسم متناقص + كرة ذهبية -->
+      <g transform={`translate(424 ${H - 480})`}>
+        <path d="M0 480L22 132H42L64 480Z"/>
+        <path d="M32 132V480" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" fill="none"/>
+        <path d="M31 80L32 10L33 80Z"/>
+        <circle cx="32" cy="108" r="27" fill="url(#sk-gold)"/>
+        <circle cx="24" cy="99" r="9" fill="#fff" opacity=".45"/>
+      </g>
+
+      <!-- برج بصاري (هوائي) خلف برج المملكة -->
+      <g transform={`translate(476 ${H - 400})`}>
+        <rect x="0" y="40" width="48" height="360"/><rect x="0" y="40" width="48" height="360" fill="url(#sk-win)"/>
+        <rect x="8" y="14" width="32" height="30"/>
+        <rect x="23" y="-24" width="2" height="40"/>
+        <circle class="win blink" cx="24" cy="-26" r="2.6" fill="#ff7a7a"/>
+      </g>
+
+      <!-- القبة المقطوعة -->
+      <g transform={`translate(646 ${H - 270})`}>
+        <path d="M0 270V40A150 150 0 0 1 126 170V270Z"/>
+        <circle cx="24" cy="96" r="6" fill="#fff" opacity=".35"/>
+        <rect x="-2" y="-26" width="3" height="66"/>
+      </g>
+
+      <!-- برج الالتواء -->
+      <g transform={`translate(784 ${H - 306})`}>
+        {twist.map((d) => <path d={d} />)}
+        {twist.map((d, i) => i % 2 === 0 && <path d={d} fill="#fff" opacity=".1" />)}
+      </g>
+
+      <!-- أبراج منخفضة جهة النص -->
+      <rect x="868" y={H - 250} width="44" height="250" rx="2"/>
+      <path d={`M930 ${H}V${H - 214}L972 ${H - 236}V${H}Z`}/>
+      <rect x="992" y={H - 180} width="58" height="180" rx="2"/>
+      <rect x="1068" y={H - 150} width="40" height="150" rx="2"/>
+    </g>
+
+    <!-- ===== الطبقة الأمامية ===== -->
+    <g class="lay" style="--d:20">
+      <!-- برج الخبر المائي (تصميمه من القاعدة المتسعة والقبة المضلّعة) -->
+      <g transform={`translate(246 ${H - 392}) scale(1.28)`}>
+        <rect x="-114" y="284" width="228" height="20" rx="4" fill="url(#sk-front)"/>
+        <path d={KHOBAR.skirt} fill="url(#sk-front)"/>
+        <rect x="-13" y="78" width="26" height="60" fill="url(#sk-front)"/>
+        <path d={KHOBAR.bowl} fill="url(#sk-khobar)"/>
+        <rect x="-76" y="22" width="152" height="12" rx="6" fill="url(#sk-front)"/>
+        <rect x="-52" y="8" width="104" height="16" rx="5" fill="url(#sk-khobar)"/>
+        <path d={KHOBAR.dome} fill="url(#sk-front)"/>
+        {ribs.map((x) => <path d={`M${x} 32L${x * 0.18} 8`} stroke="#fff" stroke-opacity=".3" stroke-width="1.4" fill="none"/>)}
+        <rect x="-1.5" y="-48" width="3" height="20" fill="url(#sk-front)"/>
+        <circle cx="0" cy="-30" r="4" fill="url(#sk-gold)"/>
+        <path d="M-6 120V280M6 120V280" stroke="#fff" stroke-opacity=".25" stroke-width="1.4" fill="none"/>
+      </g>
+
+      <!-- برج المملكة -->
+      <g transform={`translate(515 ${H - 560})`}>
+        <path d={KC_BODY} fill="url(#sk-kc)" fill-rule="evenodd"/>
+        <path d={KC_BODY} fill="url(#sk-win)" fill-rule="evenodd"/>
+        <path d={KC_RIM} stroke="#fff" stroke-opacity=".85" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <rect x="67" y="212" width="16" height="4" rx="1" fill="#2a2260" opacity=".7"/>
+        <rect x="9" y="4" width="132" height="3" rx="1.5" fill="#fff" opacity=".25"/>
+        <path d="M2 40V560" stroke="#fff" stroke-opacity=".3" stroke-width="2" fill="none"/>
+      </g>
+
+      <!-- برج الكرة المائي -->
+      <g transform={`translate(1220 ${H - 330}) scale(.86)`}>
+        <path d="M-26 320Q-24 250 -20 196H20Q24 250 26 320Z" fill="url(#sk-front)"/>
+        <rect x="-58" y="182" width="116" height="16" rx="5" fill="url(#sk-front)"/>
+        <circle cx="0" cy="124" r="68" fill="url(#sk-gold)"/>
+        <ellipse cx="-22" cy="98" rx="24" ry="30" fill="#fff" opacity=".3"/>
+        <rect x="-72" y="46" width="144" height="18" rx="6" fill="url(#sk-front)"/>
+        <rect x="-70" y="30" width="140" height="14" rx="5" fill="url(#sk-kc)"/>
+        <path d="M-66 30Q0 -42 66 30Z" fill="url(#sk-front)"/>
+        <rect x="-1.5" y="-30" width="3" height="22" fill="url(#sk-front)"/>
+        <circle class="win blink" cx="0" cy="-32" r="3" fill="#ff7a7a"/>
+      </g>
+    </g>
+  </svg>
+</div>

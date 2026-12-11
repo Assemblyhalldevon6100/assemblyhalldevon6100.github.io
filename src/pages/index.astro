@@ -1,0 +1,629 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import HeroArt from '../components/HeroArt.astro';
+import {
+  events, hasDemo, groupByMonth, formatRange, dayNum, monthShort,
+  REGIONS, TYPES, STATUSES, CITY_REGION, monthLabel, monthKey,
+  type RegionId,
+} from '../lib/events';
+
+// القادمة أولاً بترتيب زمني، ثم المنتهية (الأحدث أولاً) بتأثير خافت
+const todayRiyadh = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+const upcoming = events.filter((e) => e.end >= todayRiyadh);
+const pastEvents = events.filter((e) => e.end < todayRiyadh);
+const upcomingGroups = groupByMonth(upcoming).map((g) => ({ ...g, past: false }));
+const pastGroups = groupByMonth(pastEvents).reverse().map((g) => ({ ...g, past: true }));
+const groups = [...upcomingGroups, ...pastGroups];
+const firstPastKey = pastGroups[0]?.key;
+const regionCounts = Object.fromEntries(
+  (Object.keys(REGIONS) as RegionId[]).map((r) => [r, events.filter((e) => e.region === r).length]),
+);
+const cities = [...new Set(events.map((e) => e.city))].sort((a, b) => a.localeCompare(b, 'ar'));
+const months = [...new Set(events.map((e) => monthKey(e.start)))];
+const allCities = Object.keys(CITY_REGION);
+
+const clientData = events.map((e) => ({
+  id: e.id, name: e.name_ar, start: e.start, end: e.end, city: e.city,
+  region: e.region, regionLabel: REGIONS[e.region], type: e.type, status: e.status,
+  url: e.official_url, dateLabel: formatRange(e.start, e.end),
+}));
+const clientConfig = { regions: REGIONS, cityRegion: CITY_REGION };
+
+// مدارات قسم الاشتراك: تطبيقات التقويم، المناطق، أنواع الفعاليات (النص الفارغ = نجمة صغيرة)
+const orbits = [
+  { R: 21, sp: 26, rev: false, off: 0, cls: 'o-in', items: ['Google', 'Outlook', 'Apple'] },
+  { R: 32, sp: 42, rev: true, off: 20, cls: 'o-mid', items: ['الوسطى', 'الغربية', 'الشرقية', 'الجنوبية', 'الشمالية'] },
+  { R: 43, sp: 66, rev: false, off: 12, cls: 'o-out', items: ['ملتقى توظيف', '', 'مؤتمر', '', 'معرض', '', 'ورشة'] },
+];
+
+// كلمات العنوان مقسّمة لتظهر كلمة كلمة
+const headline = [
+  [{ t: 'كل', hl: false }, { t: 'فعاليات', hl: false }, { t: 'HR', hl: true }],
+  [{ t: 'على', hl: false }, { t: 'خط', hl: false }, { t: 'زمني', hl: false }, { t: 'واحد', hl: false }],
+];
+let wi = 0;
+---
+<Base title="فعاليات الموارد البشرية في السعودية | معارض ومؤتمرات وملتقيات توظيف">
+  <div id="progress" aria-hidden="true"></div>
+
+  <nav class="nav" id="nav" aria-label="التنقل الرئيسي">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top">
+        <span class="brand-mark"><Icon name="calendar" size={18} /></span>
+        فعاليات HR
+      </a>
+      <div class="nav-links">
+        <a href="#explore">الفعاليات</a>
+        <a href="#regions">المناطق</a>
+        <a href="#subscribe">التقويم</a>
+      </div>
+      <a class="btn sm" href="#subscribe">اشترك بالتقويم</a>
+    </div>
+  </nav>
+
+  {hasDemo && (
+    <div class="wrap" style="margin-top:.6rem">
+      <p role="note" style="margin:0;text-align:center;font-size:.85rem;color:var(--ink-2)">
+        البيانات الحالية <b>تجريبية</b> لاختبار الواجهة وليست مواعيد رسمية، وستُستبدل بالفعاليات الحقيقية.
+      </p>
+    </div>
+  )}
+
+  <header class="hero" id="top">
+    <HeroArt />
+    <div class="wrap">
+      <div class="hero-copy">
+        <span class="eyebrow"><Icon name="star" size={14} /> الموارد البشرية · المملكة العربية السعودية</span>
+        <h1>
+          {headline.map((line) => (
+            <span class="line">
+              {line.map((w) => (
+                <><span class={`w${w.hl ? ' hl' : ''}`} style={`--i:${wi++}`}>{w.t}</span>{' '}</>
+              ))}
+            </span>
+          ))}
+        </h1>
+        <p class="hero-sub">معارض ومؤتمرات وملتقيات توظيف، بتواريخها من مصادرها الرسمية، مع تنبيه بأقربها وفلتر بحسب منطقتك.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#explore">استعرض الفعاليات <span class="go"><Icon name="arrow" size={16} /></span></a>
+        </div>
+        <a class="live-pill" href="#explore" id="hero-pill">
+          <span class="dot"></span><span id="hero-live">جارٍ تحميل أقرب فعالية…</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap intro" aria-labelledby="intro-h">
+      <h2 id="intro-h" data-reveal>اعرف <em>ما القادم</em><br />قبل الجميع.</h2>
+      <div data-reveal style="--i:1">
+        <p>خط زمني واحد يجمع معارض ومؤتمرات الموارد البشرية في المملكة. كل فعالية بتاريخها الرسمي، وتتبّع المنطقة التي تهمّك، وتنبّهك قبل الموعد.</p>
+        <a class="btn" href="#explore">ابدأ الاستكشاف <span class="go"><Icon name="down" size={16} /></span></a>
+      </div>
+    </section>
+
+    <section class="wrap bento" aria-label="أبرز المزايا">
+      <article class="card nearest" id="nearest" aria-live="polite" aria-label="أقرب فعالية" data-reveal>
+        جارٍ تحميل أقرب فعالية…
+      </article>
+
+      <article class="card card-dark spot" data-reveal style="--i:1">
+        <span class="ico-chip"><Icon name="shield" size={26} /></span>
+        <h3>تاريخ موثّق من المصدر</h3>
+        <p>كل فعالية تحمل رابط مصدرها الرسمي وتاريخ آخر تحقق، ويظهر وسم عند أي تغيير في الموعد.</p>
+        <div class="big"><b class="count" data-to={events.length}>0</b><span>فعالية في القائمة</span></div>
+      </article>
+
+      <article class="card card-dark spot" data-reveal style="--i:2">
+        <span class="ico-chip"><Icon name="sync" size={26} class="spin" /></span>
+        <h3>تقويمك يتحدّث وحده</h3>
+        <p>اشترك مرة واحدة في Google أو Outlook أو Apple، فيتعدّل كل موعد تلقائياً عند تغيّره.</p>
+        <a class="btn light sm" href="#subscribe">اشترك الآن</a>
+      </article>
+    </section>
+
+    <div class="marquee" id="regions" aria-label="المدن المغطاة">
+      <div class="marquee-track">
+        {[0, 1].map((k) => (
+          <span aria-hidden={k === 1 ? 'true' : undefined}>
+            {allCities.map((c) => (<><span>{c}</span><Icon name="star" size={14} /></>))}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <section class="wrap" id="explore" aria-labelledby="explore-h">
+      <div class="sec-head" data-reveal>
+        <h2 id="explore-h">استكشف الفعاليات</h2>
+        <p>اختر منطقتك، أو ابحث بالاسم والمدينة.</p>
+      </div>
+
+      <div class="filters" data-reveal style="--i:1">
+        <div class="chips" role="group" aria-label="المنطقة" id="region-chips">
+          <button class="chip" type="button" data-region="all" aria-pressed="true">كل المناطق <span class="n">{events.length}</span></button>
+          {(Object.keys(REGIONS) as RegionId[]).map((r) => (
+            <button class="chip" type="button" data-region={r} aria-pressed="false">
+              {REGIONS[r]} <span class="n">{regionCounts[r]}</span>
+            </button>
+          ))}
+        </div>
+        <div class="controls">
+          <label class="search-wrap">
+            <span class="sr-only">بحث</span>
+            <Icon name="search" size={18} />
+            <input type="search" id="q" placeholder="ابحث باسم الفعالية أو المدينة…" />
+          </label>
+          <select id="f-type" aria-label="نوع الفعالية">
+            <option value="all">كل الأنواع</option>
+            {Object.entries(TYPES).map(([k, v]) => <option value={k}>{v}</option>)}
+          </select>
+          <select id="f-city" aria-label="المدينة">
+            <option value="all">كل المدن</option>
+            {cities.map((c) => <option value={c} data-region={CITY_REGION[c]}>{c}</option>)}
+          </select>
+          <select id="f-month" aria-label="الشهر">
+            <option value="all">كل الأشهر</option>
+            {months.map((m) => <option value={m}>{monthLabel(m)}</option>)}
+          </select>
+          <label class="toggle"><input type="checkbox" id="f-past" /> إظهار المنتهية</label>
+          <span class="result-count" id="count" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="timeline" id="timeline">
+        {groups.map((g) => (
+          <>
+            {g.past && g.key === firstPastKey && (
+              <div class="past-head" id="past-head">
+                <h2>فعاليات منتهية</h2>
+                <p>دورات سابقة تساعدك على توقّع موعد الدورة القادمة.</p>
+              </div>
+            )}
+          <section class={`month${g.past ? ' past-group' : ''}`} data-month={g.key} data-reveal>
+            <h2>{g.label} <small>({g.items.length})</small></h2>
+            {g.items.map((e) => (
+              <article
+                class={`ev${e.status === 'cancelled' ? ' is-cancelled' : ''}${e.end < todayRiyadh ? ' is-past' : ''}`}
+                data-id={e.id}
+                data-region={e.region}
+                data-type={e.type}
+                data-city={e.city}
+                data-start={e.start}
+                data-end={e.end}
+                data-search={`${e.name_ar} ${e.name_en ?? ''} ${e.city} ${REGIONS[e.region]} ${e.organizer ?? ''}`.toLowerCase()}
+              >
+                <div class="ev-date" aria-hidden="true">
+                  <span class="d">{dayNum(e.start)}</span>
+                  <span class="m">{monthShort(e.start)}</span>
+                  {e.end !== e.start && <span class="to">إلى {dayNum(e.end)}</span>}
+                </div>
+                <div>
+                  <div class="tags">
+                    <span class="tag type">{TYPES[e.type]}</span>
+                    <span class={`tag s-${e.status}`}>{STATUSES[e.status]}</span>
+                    <span class="tag live" hidden>جارية الآن</span>
+                    <span class="tag ended" hidden={e.end >= todayRiyadh}>انتهت</span>
+                    {e.demo && <span class="tag">تجريبي</span>}
+                  </div>
+                  <h3>{e.official_url ? <a href={e.official_url} target="_blank" rel="noopener">{e.name_ar}</a> : e.name_ar}</h3>
+                  {e.name_en && <p class="en">{e.name_en}</p>}
+                  <ul class="meta">
+                    <li><Icon name="calendar" size={16} /> {formatRange(e.start, e.end)}</li>
+                    <li><Icon name="pin" size={16} /> {e.city} · {REGIONS[e.region]}</li>
+                    {e.venue && <li><Icon name="venue" size={16} /> {e.venue}</li>}
+                    {e.organizer && <li><Icon name="building" size={16} /> {e.organizer}</li>}
+                  </ul>
+                  {e.status === 'tentative' && !e.demo && (
+                    <p class="ev-note">
+                      <Icon name="shield" size={15} />
+                      <span>
+                        التاريخ مبدئي{e.unverified ? ': تعذّرت قراءة صفحة المنظّم آليًا' : e.note ? ': تعارضت التواريخ في صفحات المنظّم نفسه' : e.source_id?.startsWith('disc-') ? ': مصدر الفعالية اكتُشف آليًا ولم نعتمده بعد' : ''}،
+                        ونحدّثه فور تأكيد المنظّم.
+                      </span>
+                    </p>
+                  )}
+                  <div class="ev-actions">
+                    {e.official_url && <a href={e.official_url} target="_blank" rel="noopener">الموقع الرسمي <Icon name="external" size={15} /></a>}
+                    <a href={`/events/${e.id}.ics`} download><Icon name="download" size={15} /> أضف للتقويم</a>
+                    <span class="verified">
+                      آخر تحقق: {e.last_verified}
+                      {e.source_url && <> · <a href={e.source_url} target="_blank" rel="noopener">المصدر</a></>}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+          </>
+        ))}
+        <p class="empty" id="empty" hidden>لا توجد فعاليات مطابقة. جرّب تغيير الفلاتر.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="subscribe" aria-labelledby="sub-h">
+      <div class="subscribe" data-reveal>
+        <i class="orb o1"></i><i class="orb o2"></i>
+        <div>
+          <span class="eyebrow" style="background:rgb(255 255 255 / .12);color:#e6e0ff"><Icon name="sync" size={14} /> اشتراك تلقائي</span>
+          <h2 id="sub-h">اشترك مرة واحدة،<br />وتقويمك يتحدّث وحده.</h2>
+          <p>أي فعالية جديدة أو تعديل في موعد يصل لتقويمك بدون تدخل منك. <span class="scope" id="sub-scope">(كل المناطق)</span></p>
+          <div class="row">
+            <a class="btn light" id="sub-google" href="#" target="_blank" rel="noopener">Google Calendar</a>
+            <a class="btn line" id="sub-webcal" href="#">Outlook / Apple</a>
+            <button class="btn line" id="sub-copy" type="button"><Icon name="copy" size={16} /> نسخ الرابط</button>
+          </div>
+        </div>
+        <div class="orbit" aria-hidden="true">
+          {orbits.map((o) => (
+            <>
+              <i class="ring" style={`--R:${o.R}cqw`}></i>
+              <div class={`sat${o.rev ? ' rev' : ''}`} style={`--sp:${o.sp}s;--R:${o.R}cqw`}>
+                {o.items.map((t, i) => (
+                  <div class="slot" style={`--a:${(360 / o.items.length) * i + o.off}deg`}>
+                    <div class="pos"><div class="fix"><div class={`up${o.rev ? ' rev' : ''}`} style={`--sp:${o.sp}s`}>
+                      <span class={`chip-o ${o.cls}`}>{t}</span>
+                    </div></div></div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ))}
+          <div class="core"><Icon name="calendar" size={34} /></div>
+          <div class="toast t1"><span class="ok"><Icon name="check" size={12} /></span>تحدّث موعد ملتقى الرياض</div>
+          <div class="toast t2"><span class="ok"><Icon name="star" size={11} /></span>فعالية جديدة في جدة</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      التواريخ تُؤخذ من المواقع الرسمية للجهات المنظمة، ويظهر مع كل فعالية تاريخ آخر تحقق ورابط المصدر.
+      المواعيد قد تتغير، فتأكد من الموقع الرسمي قبل الحضور.
+      <div class="mark" aria-hidden="true">فعاليات HR</div>
+    </div>
+  </footer>
+
+  <script id="events-data" type="application/json" set:html={JSON.stringify(clientData)} />
+  <script id="events-config" type="application/json" set:html={JSON.stringify(clientConfig)} />
+
+  <script>
+    type Ev = {
+      id: string; name: string; start: string; end: string; city: string;
+      region: string; regionLabel: string; type: string; status: string;
+      url: string | null; dateLabel: string;
+    };
+    const data: Ev[] = JSON.parse(document.getElementById('events-data')!.textContent!);
+    const cfg = JSON.parse(document.getElementById('events-config')!.textContent!) as {
+      regions: Record<string, string>; cityRegion: Record<string, string>;
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(pointer: fine)').matches;
+
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const cards = [...document.querySelectorAll<HTMLElement>('.ev')];
+    const monthSecs = [...document.querySelectorAll<HTMLElement>('.month')];
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('#region-chips .chip')];
+    const qEl = $<HTMLInputElement>('q');
+    const typeEl = $<HTMLSelectElement>('f-type');
+    const cityEl = $<HTMLSelectElement>('f-city');
+    const monthEl = $<HTMLSelectElement>('f-month');
+    const pastEl = $<HTMLInputElement>('f-past');
+
+    const state = { region: 'all', type: 'all', city: 'all', month: 'all', q: '', past: true };
+    const riyadhToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+
+    // أيقونات ثابتة (ليست من بيانات المستخدم)
+    const ICON = {
+      calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+      external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+      star: '<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z"/>',
+    } as const;
+    function icon(name: keyof typeof ICON, size = 16) {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('class', 'icon'); s.setAttribute('width', String(size)); s.setAttribute('height', String(size));
+      s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+      s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+      s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICON[name];
+      return s;
+    }
+
+    // ---------- الحالة والفلاتر ----------
+    function readUrl() {
+      const p = new URLSearchParams(location.search);
+      const r = p.get('region');
+      state.region = r && r in cfg.regions ? r : 'all';
+      state.type = p.get('type') || 'all';
+      state.city = p.get('city') || 'all';
+      state.month = p.get('month') || 'all';
+      state.q = p.get('q') || '';
+      state.past = p.get('past') !== '0'; // المنتهية ظاهرة افتراضياً (بتأثير خافت)
+    }
+    function writeUrl() {
+      const p = new URLSearchParams();
+      if (state.region !== 'all') p.set('region', state.region);
+      if (state.type !== 'all') p.set('type', state.type);
+      if (state.city !== 'all') p.set('city', state.city);
+      if (state.month !== 'all') p.set('month', state.month);
+      if (state.q) p.set('q', state.q);
+      if (!state.past) p.set('past', '0');
+      const qs = p.toString();
+      history.replaceState(null, '', (qs ? `?${qs}` : location.pathname) + location.hash);
+    }
+    const matches = (e: { region: string; type: string; city: string; start: string; search: string }) =>
+      (state.region === 'all' || e.region === state.region) &&
+      (state.type === 'all' || e.type === state.type) &&
+      (state.city === 'all' || e.city === state.city) &&
+      (state.month === 'all' || e.start.slice(0, 7) === state.month) &&
+      (!state.q || e.search.includes(state.q.toLowerCase()));
+
+    function syncCityOptions() {
+      for (const o of [...cityEl.options]) {
+        if (o.value === 'all') continue;
+        o.hidden = state.region !== 'all' && o.dataset.region !== state.region;
+      }
+      if (state.city !== 'all' && state.region !== 'all' && cfg.cityRegion[state.city] !== state.region) state.city = 'all';
+    }
+
+    let first = true;
+    function apply() {
+      syncCityOptions();
+      const today = riyadhToday();
+      let shown = 0, idx = 0;
+      for (const c of cards) {
+        const start = c.dataset.start!, end = c.dataset.end!;
+        const past = end < today;
+        const live = start <= today && today <= end;
+        c.classList.toggle('is-past', past);
+        c.querySelector<HTMLElement>('.tag.live')!.hidden = !live;
+        c.querySelector<HTMLElement>('.tag.ended')!.hidden = !past;
+        const ok = (state.past || !past) && matches({
+          region: c.dataset.region!, type: c.dataset.type!, city: c.dataset.city!,
+          start, search: c.dataset.search!,
+        });
+        const wasHidden = c.hidden;
+        c.hidden = !ok;
+        if (ok) {
+          shown++;
+          // تظهر البطاقة بحركة متدرّجة عندما تنتقل من مخفية إلى ظاهرة بعد الفلترة
+          if (!first && wasHidden && !reduce) {
+            c.style.setProperty('--i', String(Math.min(idx++, 8)));
+            c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter');
+          }
+        }
+      }
+      for (const m of monthSecs) m.hidden = ![...m.querySelectorAll('.ev')].some((c) => !(c as HTMLElement).hidden);
+      const pastHead = document.getElementById('past-head');
+      if (pastHead) pastHead.hidden = !monthSecs.some((m) => m.classList.contains('past-group') && !m.hidden);
+      $('empty').hidden = shown > 0;
+      $('count').textContent =
+        shown === 0 ? 'لا فعاليات' : shown === 1 ? 'فعالية واحدة' : shown === 2 ? 'فعاليتان'
+        : `${shown} ${shown <= 10 ? 'فعاليات' : 'فعالية'}`;
+
+      for (const ch of chips) ch.setAttribute('aria-pressed', String(ch.dataset.region === state.region));
+      qEl.value = state.q; typeEl.value = state.type; cityEl.value = state.city;
+      monthEl.value = state.month; pastEl.checked = state.past;
+
+      renderNearest(today);
+      renderHero(today);
+      renderSubscribe();
+      writeUrl();
+      first = false;
+    }
+    cards.forEach((c) => c.addEventListener('animationend', () => c.classList.remove('enter')));
+
+    // ---------- أقرب فعالية (بطاقة + عدّاد) ----------
+    let timer: number | undefined;
+    const startMs = (iso: string) => Date.parse(`${iso}T00:00:00+03:00`);
+    const endMs = (iso: string) => Date.parse(`${iso}T23:59:59+03:00`);
+    const searchOf = (e: Ev) => `${e.name} ${e.city} ${e.regionLabel}`.toLowerCase();
+
+    function renderNearest(today: string) {
+      const box = $('nearest');
+      if (timer) clearInterval(timer);
+      const pool = data.filter((e) => e.end >= today && e.status !== 'cancelled' &&
+        matches({ region: e.region, type: e.type, city: e.city, start: e.start, search: searchOf(e) }));
+      box.replaceChildren();
+      if (!pool.length) {
+        box.className = 'card nearest nearest-empty in';
+        box.removeAttribute('data-day');
+        box.textContent = 'لا توجد فعاليات قادمة ضمن هذا الاختيار.';
+        return;
+      }
+      const e = pool[0];
+      box.className = 'card nearest in';
+      box.dataset.day = String(Number(e.start.slice(8)));
+
+      const label = document.createElement('div'); label.className = 'label';
+      label.append(icon('star', 14), document.createTextNode(state.region === 'all' ? 'أقرب فعالية' : `أقرب فعالية · ${cfg.regions[state.region]}`));
+      const h = document.createElement('h3'); h.textContent = e.name;
+      const facts = document.createElement('div'); facts.className = 'facts';
+      const f1 = document.createElement('span'); f1.append(icon('calendar'), document.createTextNode(e.dateLabel));
+      const f2 = document.createElement('span'); f2.append(icon('pin'), document.createTextNode(e.city));
+      facts.append(f1, f2);
+      const actions = document.createElement('div'); actions.className = 'actions';
+      const ics = document.createElement('a'); ics.className = 'btn sm'; ics.href = `/events/${e.id}.ics`; ics.download = '';
+      ics.append(icon('download'), document.createTextNode(' أضف للتقويم'));
+      actions.append(ics);
+      if (e.url) {
+        const o = document.createElement('a'); o.className = 'btn line sm'; o.href = e.url; o.target = '_blank'; o.rel = 'noopener';
+        o.append(document.createTextNode('الموقع الرسمي '), icon('external', 15));
+        actions.append(o);
+      }
+      const cd = document.createElement('div'); cd.className = 'countdown'; cd.setAttribute('role', 'timer');
+      const vals: HTMLElement[] = [];
+      for (const l of ['يوم', 'ساعة', 'دقيقة', 'ثانية']) {
+        const cell = document.createElement('div'); cell.className = 'cell';
+        const b = document.createElement('b'); b.textContent = '00';
+        const sp = document.createElement('span'); sp.textContent = l;
+        cell.append(b, sp); cd.append(cell); vals.push(b);
+      }
+      const note = document.createElement('p'); note.className = 'countdown-note'; note.hidden = true;
+      box.append(label, h, facts, actions, cd, note);
+
+      const setVal = (el: HTMLElement, v: number) => {
+        const t = String(v).padStart(2, '0');
+        if (el.textContent === t) return;
+        el.textContent = t;
+        if (!reduce) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
+      };
+      const tick = () => {
+        const now = Date.now();
+        if (now >= startMs(e.start)) {
+          cd.hidden = true; note.hidden = false;
+          const days = Math.max(1, Math.ceil((endMs(e.end) - now) / 86_400_000));
+          note.replaceChildren(icon('star', 16), document.createTextNode(`جارية الآن · تنتهي خلال ${days} ${days === 1 ? 'يوم' : 'أيام'}`));
+          return;
+        }
+        cd.hidden = false; note.hidden = true;
+        let s = Math.floor((startMs(e.start) - now) / 1000);
+        const d = Math.floor(s / 86400); s %= 86400;
+        const hh = Math.floor(s / 3600); s %= 3600;
+        setVal(vals[0], d); setVal(vals[1], hh); setVal(vals[2], Math.floor(s / 60)); setVal(vals[3], s % 60);
+      };
+      tick();
+      timer = window.setInterval(tick, 1000);
+    }
+
+    // ---------- الهيرو: شارة أقرب فعالية + التقويم المرسوم ----------
+    const monShort = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { month: 'long', timeZone: 'UTC' });
+    function renderHero(today: string) {
+      const e = data.find((x) => x.end >= today && x.status !== 'cancelled');
+      const live = $('hero-live');
+      if (!e) { live.textContent = 'لا توجد فعاليات قادمة حالياً'; return; }
+      const days = Math.ceil((startMs(e.start) - Date.now()) / 86_400_000);
+      const dayWord = (n: number) => n === 2 ? 'يومين' : n <= 10 ? `${n} أيام` : `${n} يوماً`;
+      const when = Date.now() >= startMs(e.start) ? 'جارية الآن' : days <= 0 ? 'اليوم' : days === 1 ? 'غداً' : `بعد ${dayWord(days)}`;
+      live.textContent = `أقرب فعالية: ${e.name} · ${when}`;
+      const d = $('cal-day'), m = $('cal-mon');
+      if (d) d.textContent = String(Number(e.start.slice(8)));
+      if (m) m.textContent = monShort.format(new Date(`${e.start}T00:00:00Z`));
+    }
+
+    // ---------- الاشتراك بالتقويم ----------
+    const feedUrl = () => `${location.origin}/calendar/${state.region === 'all' ? 'all' : state.region}.ics`;
+    function renderSubscribe() {
+      const web = feedUrl().replace(/^https?:/, 'webcal:');
+      $<HTMLAnchorElement>('sub-google').href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(web)}`;
+      $<HTMLAnchorElement>('sub-webcal').href = web;
+      $('sub-scope').textContent = `(${state.region === 'all' ? 'كل المناطق' : cfg.regions[state.region]})`;
+    }
+    $('sub-copy').addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget as HTMLButtonElement;
+      const old = btn.innerHTML;
+      try { await navigator.clipboard.writeText(feedUrl()); btn.textContent = 'تم النسخ ✓'; }
+      catch { prompt('انسخ الرابط:', feedUrl()); }
+      setTimeout(() => (btn.innerHTML = old), 1800);
+    });
+
+    // ---------- أحداث الفلاتر ----------
+    for (const ch of chips) ch.addEventListener('click', () => { state.region = ch.dataset.region!; apply(); });
+    qEl.addEventListener('input', () => { state.q = qEl.value.trim(); apply(); });
+    typeEl.addEventListener('change', () => { state.type = typeEl.value; apply(); });
+    cityEl.addEventListener('change', () => {
+      state.city = cityEl.value;
+      if (state.city !== 'all') state.region = cfg.cityRegion[state.city];
+      apply();
+    });
+    monthEl.addEventListener('change', () => { state.month = monthEl.value; apply(); });
+    pastEl.addEventListener('change', () => { state.past = pastEl.checked; apply(); });
+
+    // =====================================================
+    // الموشن
+    // =====================================================
+    // شريط التمرير والشريط العلوي والخط الزمني
+    const nav = $('nav'), bar = $('progress'), tl = $('timeline');
+    function onScroll() {
+      const h = document.documentElement;
+      bar.style.setProperty('--pg', String(Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - innerHeight))));
+      nav.classList.toggle('scrolled', scrollY > 8);
+      const r = tl.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.65 - r.top) / Math.max(1, r.height)));
+      tl.style.setProperty('--p', p.toFixed(3));
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // كشف العناصر عند الدخول للشاشة
+    const io = new IntersectionObserver((es) => {
+      for (const en of es) if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+    // عدّاد الأرقام
+    const cio = new IntersectionObserver((es) => {
+      for (const en of es) {
+        if (!en.isIntersecting) continue;
+        const el = en.target as HTMLElement; cio.unobserve(el);
+        const to = Number(el.dataset.to); if (reduce) { el.textContent = String(to); continue; }
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const k = Math.min(1, (t - t0) / 1400);
+          el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.count').forEach((el) => cio.observe(el));
+
+    // إيقاف الحركة المتكررة خارج الشاشة
+    const pio = new IntersectionObserver((es) => {
+      for (const en of es) (en.target as HTMLElement).classList.toggle('is-off', !en.isIntersecting);
+    });
+    document.querySelectorAll('.hero, .marquee, .subscribe').forEach((el) => pio.observe(el));
+
+    if (!reduce) {
+      // بارالاكس الهيرو: المؤشر + التمرير
+      const hero = document.querySelector<HTMLElement>('.hero')!;
+      let tx = 0, ty = 0, cx = 0, cy = 0, running = false;
+      if (fine) {
+        hero.addEventListener('pointermove', (e) => {
+          const r = hero.getBoundingClientRect();
+          tx = ((e.clientX - r.left) / r.width - 0.5) * 2; ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        });
+        hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+      }
+      const loop = () => {
+        cx += (tx - cx) * 0.075; cy += (ty - cy) * 0.075;
+        hero.style.setProperty('--px', cx.toFixed(3));
+        hero.style.setProperty('--py', cy.toFixed(3));
+        hero.style.setProperty('--sy', String(Math.min(scrollY, 900)));
+        if (running) requestAnimationFrame(loop);
+      };
+      new IntersectionObserver((es) => {
+        const vis = es[0].isIntersecting;
+        if (vis && !running) { running = true; requestAnimationFrame(loop); }
+        if (!vis) running = false;
+      }).observe(hero);
+
+      // ميلان البطاقات + بقعة الضوء التابعة للمؤشر
+      if (fine) {
+        tl.addEventListener('pointermove', (e) => {
+          const c = (e.target as HTMLElement).closest<HTMLElement>('.ev'); if (!c) return;
+          const r = c.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          c.style.setProperty('--ry', `${(x - 0.5) * -4}deg`);
+          c.style.setProperty('--rx', `${(y - 0.5) * 4}deg`);
+          c.style.setProperty('--mx', `${x * 100}%`); c.style.setProperty('--my', `${y * 100}%`);
+        });
+        tl.addEventListener('pointerout', (e) => {
+          const c = (e.target as HTMLElement).closest<HTMLElement>('.ev');
+          if (c && !c.contains(e.relatedTarget as Node)) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); }
+        });
+        document.querySelectorAll<HTMLElement>('.spot').forEach((c) =>
+          c.addEventListener('pointermove', (e) => {
+            const r = c.getBoundingClientRect();
+            c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`);
+          }));
+      }
+    }
+
+    readUrl();
+    apply();
+  </script>
+</Base>

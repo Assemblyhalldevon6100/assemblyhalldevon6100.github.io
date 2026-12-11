@@ -1,0 +1,99 @@
+[
+  {
+    "id": "hrse-ksa",
+    "organizer": "Informa Connect",
+    "hint": "HR Summit & Expo KSA (HRSE KSA). Official organizer pages. Several pages of the same site may state different dates or editions (2026 vs 2027): report conflicts and keep each edition as its own event.",
+    "urls": [
+      "https://informaconnect.com/hrse-saudi/",
+      "https://informaconnect.com/hrse-saudi/plan-your-visit-guide",
+      "https://informaconnect.com/hrse-saudi/visitor-zone/",
+      "https://informaconnect.com/hrse-saudi/whats-on-at-hrse-ksa/"
+    ]
+  },
+  {
+    "id": "saudi-hr-week",
+    "organizer": "Informa Connect",
+    "hint": "Saudi HR Week by Informa Connect.",
+    "urls": ["https://informaconnect.com/saudi-hr-week/"]
+  },
+  {
+    "id": "atd-saudi",
+    "disabled": "td.org يعرض فحصاً أمنياً (Vercel Checkpoint, HTTP 429) للروبوتات؛ لا نتجاوز حماية المواقع. أضِف الفعالية يدوياً أو اطلب إذناً من المنظّم.",
+    "organizer": "ATD (Association for Talent Development)",
+    "hint": "ATD events page for the Middle East. Only keep events held in Saudi Arabia.",
+    "urls": ["https://www.td.org/global/middle-east-events"]
+  },
+  {
+    "id": "atd-saudi-informa",
+    "organizer": "ATD Saudi Arabia Conference",
+    "hint": "ATD Saudi Arabia Conference in Riyadh (Informa Connect page). Return ONLY the ATD Saudi Arabia Conference edition(s) with explicit dates. Ignore every other Informa event shown on the page (HRSE, etc.).",
+    "urls": ["https://informaconnect.com/atd-saudi-arabia-conference"]
+  },
+  {
+    "id": "saudi-career-fair",
+    "organizer": "Saudi Career Fair",
+    "hint": "Saudi Career Fair official site. The FAQ page may contradict the home page: report conflicts. Also check whether another edition is upcoming (e.g. December 2026).",
+    "urls": ["https://saudicareerfair.com/", "https://saudicareerfair.com/faq"]
+  },
+  {
+    "id": "glmc",
+    "organizer": "وزارة الموارد البشرية والتنمية الاجتماعية",
+    "hint": "Global / International Labor Market Conference (GLMC), Riyadh, organised by HRSD. Include the 2026 edition (already held) and any announced future edition.",
+    "urls": [
+      "https://hrdf.org.sa/en/media-center/events/international-labor-market-conference/",
+      "https://www.hrsd.gov.sa/en/media-center/news/%D8%A7%D9%84%D9%85%D8%A4%D8%AA%D9%85%D8%B1-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A-%D9%84%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84%C2%A02026"
+    ]
+  },
+  {
+    "id": "kfupm-career-fair",
+    "organizer": "جامعة الملك فهد للبترول والمعادن",
+    "hint": "KFUPM Career Fair official event page. KFUPM is located in Dhahran (الظهران).",
+    "urls": ["https://events.kfupm.edu.sa/event/287/page/421-important-information"]
+  },
+  {
+    "id": "uj-employment-forum",
+    "organizer": "جامعة جدة",
+    "hint": "University of Jeddah graduate employment forum (UJGEF) official conference site.",
+    "urls": ["https://conferences.uj.edu.sa/ujgef2026/"]
+  },
+  {
+    "id": "rega-forum",
+    "organizer": "الهيئة العامة للعقار",
+    "hint": "Professional Step Forum (Khutwa) official government event page, Riyadh.",
+    "urls": ["https://rega.gov.sa/en/media-center/events/professional-step-forum/"]
+  },
+  {
+    "id": "hrdf-1",
+    "organizer": "صندوق تنمية الموارد البشرية (هدف)",
+    "hint": "HRDF official event pages: job fairs, career days and forums, mostly at Saudi universities. Each page is one event; keep only career fairs / job fairs / HR forums with explicit dates (a 'Period' range).",
+    "urls": [
+      "https://www.hrdf.org.sa/en/media-center/events/job-fair-and-career-exhibition/",
+      "https://www.hrdf.org.sa/en/media-center/events/the-first-career-fair/",
+      "https://www.hrdf.org.sa/en/media-center/events/event002/",
+      "https://www.hrdf.org.sa/en/media-center/events/career-and-graduate-day/",
+      "https://www.hrdf.org.sa/en/media-center/events/guidance-forum/",
+      "https://www.hrdf.org.sa/en/media-center/events/carnivalpnu/",
+      "https://www.hrdf.org.sa/en/media-center/events/professional-forum/"
+    ]
+  },
+  {
+    "id": "hrdf-2",
+    "organizer": "صندوق تنمية الموارد البشرية (هدف)",
+    "hint": "HRDF official event pages: career weeks, forums and conferences. Each page is one event; keep only career fairs / job fairs / HR and labour-market events with explicit dates (a 'Period' range).",
+    "urls": [
+      "https://www.hrdf.org.sa/en/media-center/events/imamu-career/",
+      "https://www.hrdf.org.sa/en/media-center/events/forum-business-and-technology/",
+      "https://www.hrdf.org.sa/en/media-center/events/career-week-at-imamu/",
+      "https://www.hrdf.org.sa/en/media-center/events/princess-nourah-university-career-day-shaping/",
+      "https://www.hrdf.org.sa/en/media-center/events/human-capacity-development-conference/",
+      "https://www.hrdf.org.sa/en/media-center/events/labor-market-seminar/",
+      "https://www.hrdf.org.sa/en/media-center/events/career-guides-forum-in-tech-college/"
+    ]
+  },
+  {
+    "id": "step-ahead",
+    "organizer": "Step Ahead (ملتقى خطوة)",
+    "hint": "Khutwa / Step Ahead career forum official site.",
+    "urls": ["https://astepahead.cc/"]
+  }
+]

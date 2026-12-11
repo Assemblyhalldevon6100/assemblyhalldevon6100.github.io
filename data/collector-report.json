@@ -1,0 +1,591 @@
+{
+  "at": "2026-12-11T22:59:47.375Z",
+  "today": "2026-12-12",
+  "sources": [
+    {
+      "id": "hrse-ksa",
+      "pages": [
+        {
+          "url": "https://informaconnect.com/hrse-saudi/",
+          "ok": true,
+          "thin": false,
+          "chars": 13091
+        },
+        {
+          "url": "https://informaconnect.com/hrse-saudi/plan-your-visit-guide",
+          "ok": true,
+          "thin": false,
+          "chars": 13091
+        },
+        {
+          "url": "https://informaconnect.com/hrse-saudi/visitor-zone/",
+          "ok": true,
+          "thin": false,
+          "chars": 13091
+        },
+        {
+          "url": "https://informaconnect.com/hrse-saudi/whats-on-at-hrse-ksa/",
+          "ok": true,
+          "thin": false,
+          "chars": 3426
+        }
+      ],
+      "accepted": 1,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 19981,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 289,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
+    },
+    {
+      "id": "saudi-hr-week",
+      "pages": [
+        {
+          "url": "https://informaconnect.com/saudi-hr-week/",
+          "ok": true,
+          "thin": false,
+          "chars": 7333
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 4968,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 33,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 0
+    },
+    {
+      "id": "atd-saudi-informa",
+      "pages": [
+        {
+          "url": "https://informaconnect.com/atd-saudi-arabia-conference",
+          "ok": true,
+          "thin": false,
+          "chars": 13091
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 7369,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 33,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 0
+    },
+    {
+      "id": "saudi-career-fair",
+      "pages": [
+        {
+          "url": "https://saudicareerfair.com/",
+          "ok": true,
+          "thin": false,
+          "chars": 35242
+        },
+        {
+          "url": "https://saudicareerfair.com/faq",
+          "ok": true,
+          "thin": false,
+          "chars": 3196
+        }
+      ],
+      "accepted": 1,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 15255,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 296,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
+    },
+    {
+      "id": "glmc",
+      "pages": [
+        {
+          "url": "https://hrdf.org.sa/en/media-center/events/international-labor-market-conference/",
+          "ok": true,
+          "thin": false,
+          "chars": 8903
+        },
+        {
+          "url": "https://www.hrsd.gov.sa/en/media-center/news/%D8%A7%D9%84%D9%85%D8%A4%D8%AA%D9%85%D8%B1-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A-%D9%84%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84%C2%A02026",
+          "ok": true,
+          "thin": false,
+          "chars": 10086
+        }
+      ],
+      "accepted": 0,
+      "rejected": [
+        {
+          "name": "Global Labor Market Conference 2026 (third edition)",
+          "source_url": "https://www.hrsd.gov.sa/en/media-center/news/%D8%A7%D9%84%D9%85%D8%A4%D8%AA%D9%85%D8%B1-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A-%D9%84%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84%C2%A02026",
+          "reasons": [
+            "الدليل لا يذكر تاريخ النهاية"
+          ]
+        }
+      ],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 9130,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 445,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
+    },
+    {
+      "id": "kfupm-career-fair",
+      "pages": [
+        {
+          "url": "https://events.kfupm.edu.sa/event/287/page/421-important-information",
+          "ok": true,
+          "thin": false,
+          "chars": 9707
+        }
+      ],
+      "accepted": 1,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 6702,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 255,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
+    },
+    {
+      "id": "uj-employment-forum",
+      "pages": [
+        {
+          "url": "https://conferences.uj.edu.sa/ujgef2026/",
+          "ok": false,
+          "thin": false,
+          "chars": 0,
+          "error": "HTTP 403"
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "error": "لا توجد صفحة قابلة للقراءة (قد تكون محمّلة بالجافاسكربت أو محجوبة)"
+    },
+    {
+      "id": "rega-forum",
+      "pages": [
+        {
+          "url": "https://rega.gov.sa/en/media-center/events/professional-step-forum/",
+          "ok": true,
+          "thin": false,
+          "chars": 5766
+        }
+      ],
+      "accepted": 1,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 3975,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 255,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
+    },
+    {
+      "id": "hrdf-1",
+      "pages": [
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/job-fair-and-career-exhibition/",
+          "ok": true,
+          "thin": false,
+          "chars": 8663
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/the-first-career-fair/",
+          "ok": true,
+          "thin": false,
+          "chars": 8912
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/event002/",
+          "ok": true,
+          "thin": false,
+          "chars": 8660
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/career-and-graduate-day/",
+          "ok": true,
+          "thin": false,
+          "chars": 8548
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/guidance-forum/",
+          "ok": true,
+          "thin": false,
+          "chars": 8819
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/carnivalpnu/",
+          "ok": true,
+          "thin": false,
+          "chars": 8766
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/professional-forum/",
+          "ok": true,
+          "thin": false,
+          "chars": 8706
+        }
+      ],
+      "accepted": 3,
+      "rejected": [
+        {
+          "name": "The First Career Fair",
+          "source_url": "https://www.hrdf.org.sa/en/media-center/events/the-first-career-fair/",
+          "reasons": [
+            "مدينة غير معرّفة: other"
+          ]
+        }
+      ],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 25868,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 834,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 4
+    },
+    {
+      "id": "hrdf-2",
+      "pages": [
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/imamu-career/",
+          "ok": true,
+          "thin": false,
+          "chars": 8598
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/forum-business-and-technology/",
+          "ok": true,
+          "thin": false,
+          "chars": 8837
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/career-week-at-imamu/",
+          "ok": true,
+          "thin": false,
+          "chars": 8754
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/princess-nourah-university-career-day-shaping/",
+          "ok": true,
+          "thin": false,
+          "chars": 8881
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/human-capacity-development-conference/",
+          "ok": true,
+          "thin": false,
+          "chars": 8686
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/labor-market-seminar/",
+          "ok": true,
+          "thin": false,
+          "chars": 8859
+        },
+        {
+          "url": "https://www.hrdf.org.sa/en/media-center/events/career-guides-forum-in-tech-college/",
+          "ok": true,
+          "thin": false,
+          "chars": 8433
+        }
+      ],
+      "accepted": 2,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 25910,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 494,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 2
+    },
+    {
+      "id": "step-ahead",
+      "pages": [
+        {
+          "url": "https://astepahead.cc/",
+          "ok": true,
+          "thin": false,
+          "chars": 5479
+        }
+      ],
+      "accepted": 0,
+      "rejected": [
+        {
+          "name": "Step Ahead Career Forum (Khutwa)",
+          "source_url": "https://astepahead.cc/",
+          "reasons": [
+            "الدليل لا يذكر تاريخ البداية"
+          ]
+        }
+      ],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 5357,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 211,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
+    },
+    {
+      "id": "disc-globallabormarketconference-com",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://globallabormarketconference.com",
+          "ok": false,
+          "thin": false,
+          "chars": 0,
+          "error": "fetch failed"
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "error": "لا توجد صفحة قابلة للقراءة (قد تكون محمّلة بالجافاسكربت أو محجوبة)"
+    },
+    {
+      "id": "disc-humancapabilityinitiative-org",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://humancapabilityinitiative.org/en",
+          "ok": false,
+          "thin": false,
+          "chars": 0,
+          "error": "HTTP 403"
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "error": "لا توجد صفحة قابلة للقراءة (قد تكون محمّلة بالجافاسكربت أو محجوبة)"
+    },
+    {
+      "id": "disc-ksa-hrleadersconference-com",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://ksa.hrleadersconference.com/",
+          "ok": false,
+          "thin": false,
+          "chars": 0,
+          "error": "HTTP 403"
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "error": "لا توجد صفحة قابلة للقراءة (قد تكون محمّلة بالجافاسكربت أو محجوبة)"
+    },
+    {
+      "id": "disc-exito-e-com",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://exito-e.com/hrworldsummit/",
+          "ok": true,
+          "thin": false,
+          "chars": 9981
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 5172,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 33,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 0
+    },
+    {
+      "id": "disc-mawsimi-hajjconfex-com",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://mawsimi.hajjconfex.com/",
+          "ok": true,
+          "thin": false,
+          "chars": 8605
+        }
+      ],
+      "accepted": 1,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 7527,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 335,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
+    },
+    {
+      "id": "disc-campusconnect-kaust-edu-sa",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://campusconnect.kaust.edu.sa/SCD/career-fairs/",
+          "ok": true,
+          "thin": true,
+          "chars": 25
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "error": "لا توجد صفحة قابلة للقراءة (قد تكون محمّلة بالجافاسكربت أو محجوبة)"
+    }
+  ],
+  "summary": {
+    "added": 8,
+    "updated": 0,
+    "unchanged": 2,
+    "total": 10,
+    "demoRemoved": 0
+  }
+}
