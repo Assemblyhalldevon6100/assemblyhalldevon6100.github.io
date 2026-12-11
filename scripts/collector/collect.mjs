@@ -204,6 +204,7 @@ const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, '').t
 
 // ---------- حماية الروابط المقترحة من الزوار ----------
 const SHORTENERS = /(^|\.)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|lnkd\.in|ow\.ly|is\.gd|cutt\.ly|rebrand\.ly|wa\.me|t\.me|linktr\.ee|forms\.gle|docs\.google\.com|drive\.google\.com|canva\.com|notion\.site|wixsite\.com|blogspot\.com|medium\.com|github\.io|pages\.dev|netlify\.app|vercel\.app)$/i;
+const TRUSTED_HOST = /(^|\.)(gov|edu|med|sch)\.sa$/i;
 function checkSuggestedUrl(raw) {
   const text = String(raw || '').trim();
   if (text.length > 300) return { ok: false, reason: 'الرابط طويل جداً' };
@@ -390,6 +391,8 @@ async function main() {
       hint: `Suggested by a website visitor (visitor label, untrusted: "${label}"). Keep only HR / career events in Saudi Arabia.`,
       urls: [chk.url], discovered: true, suggested: true, misses: 0,
     };
+    // اعتماد تلقائي فقط لنطاقات حكومية/جامعية/طبية/مدرسية سعودية (تُسجَّل لجهات رسمية ويصعب تزويرها)
+    if (TRUSTED_HOST.test(chk.host)) suggestSrc.approved = true;
   }
 
   if (!suggestSrc) for (const s of all) if (s.disabled && (!ONLY || s.id === ONLY)) console.log(`– ${s.id}: معطّل (${s.disabled})`);
@@ -481,6 +484,7 @@ async function main() {
   if (suggestSrc) {
     writeSuggestOut({
       accepted: suggestEntry?.accepted ?? 0,
+      approved: !!suggestSrc.approved,
       events: incoming.map((e) => ({ name: e.name_ar, start: e.start, end: e.end, city: e.city, evidence: e.evidence })),
       reasons: [suggestEntry?.error, ...(suggestEntry?.rejected ?? []).flatMap((r) => r.reasons)].filter(Boolean),
     });
