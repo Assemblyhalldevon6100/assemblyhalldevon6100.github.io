@@ -6,3 +6,6 @@ dist/
 !.env.example
 .claude/
 *.log
+
+worker/.wrangler/
+worker/node_modules/
