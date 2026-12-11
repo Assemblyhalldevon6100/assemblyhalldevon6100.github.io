@@ -7,7 +7,8 @@
       "https://globallabormarketconference.com"
     ],
     "discovered": true,
-    "misses": 2
+    "misses": 3,
+    "dropped": true
   },
   {
     "id": "disc-humancapabilityinitiative-org",
@@ -17,7 +18,8 @@
       "https://humancapabilityinitiative.org/en"
     ],
     "discovered": true,
-    "misses": 2
+    "misses": 3,
+    "dropped": true
   },
   {
     "id": "disc-ksa-hrleadersconference-com",
@@ -27,7 +29,7 @@
       "https://ksa.hrleadersconference.com/"
     ],
     "discovered": true,
-    "misses": 2
+    "misses": 0
   },
   {
     "id": "disc-exito-e-com",
@@ -37,7 +39,8 @@
       "https://exito-e.com/hrworldsummit/"
     ],
     "discovered": true,
-    "misses": 2
+    "misses": 3,
+    "dropped": true
   },
   {
     "id": "disc-mawsimi-hajjconfex-com",
@@ -57,6 +60,37 @@
       "https://campusconnect.kaust.edu.sa/SCD/career-fairs/"
     ],
     "discovered": true,
-    "misses": 2
+    "misses": 3,
+    "dropped": true
+  },
+  {
+    "id": "disc-ksa-futurehrld-com",
+    "organizer": "Future of HR & L&D Summit & Awards Series organizers",
+    "hint": "Discovered automatically (The Future of HR & L&D Summit & Awards Series – Riyadh Edition). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://ksa.futurehrld.com/"
+    ],
+    "discovered": true,
+    "misses": 0
+  },
+  {
+    "id": "disc-uj-edu-sa",
+    "organizer": "University of Jeddah",
+    "hint": "Discovered automatically (Career Day (University of Jeddah)). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://www.uj.edu.sa/en/alumni"
+    ],
+    "discovered": true,
+    "misses": 1
+  },
+  {
+    "id": "disc-alumni-iu-edu-sa",
+    "organizer": "Islamic University of Madinah – Graduates and Career Development Center",
+    "hint": "Discovered automatically (Career Day – Islamic University Graduate Recruitment Forum (يوم المهنة)). Keep only HR / career events in Saudi Arabia.",
+    "urls": [
+      "https://alumni.iu.edu.sa/careermeet/"
+    ],
+    "discovered": true,
+    "misses": 0
   }
 ]

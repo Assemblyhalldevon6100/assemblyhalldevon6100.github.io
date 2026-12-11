@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-11T22:59:47.375Z",
+  "at": "2026-12-11T23:19:41.767Z",
   "today": "2026-12-12",
   "sources": [
     {
@@ -41,7 +41,7 @@
           "ephemeral_5m_input_tokens": 0,
           "ephemeral_1h_input_tokens": 0
         },
-        "output_tokens": 289,
+        "output_tokens": 265,
         "output_tokens_details": {
           "thinking_tokens": 0
         },
@@ -140,7 +140,7 @@
           "ephemeral_5m_input_tokens": 0,
           "ephemeral_1h_input_tokens": 0
         },
-        "output_tokens": 296,
+        "output_tokens": 276,
         "output_tokens_details": {
           "thinking_tokens": 0
         },
@@ -169,7 +169,7 @@
       "accepted": 0,
       "rejected": [
         {
-          "name": "Global Labor Market Conference 2026 (third edition)",
+          "name": "Global Labor Market Conference 2026 (Ministerial Meeting)",
           "source_url": "https://www.hrsd.gov.sa/en/media-center/news/%D8%A7%D9%84%D9%85%D8%A4%D8%AA%D9%85%D8%B1-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A-%D9%84%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84%C2%A02026",
           "reasons": [
             "الدليل لا يذكر تاريخ النهاية"
@@ -185,7 +185,7 @@
           "ephemeral_5m_input_tokens": 0,
           "ephemeral_1h_input_tokens": 0
         },
-        "output_tokens": 445,
+        "output_tokens": 397,
         "output_tokens_details": {
           "thinking_tokens": 0
         },
@@ -216,7 +216,7 @@
           "ephemeral_5m_input_tokens": 0,
           "ephemeral_1h_input_tokens": 0
         },
-        "output_tokens": 255,
+        "output_tokens": 237,
         "output_tokens_details": {
           "thinking_tokens": 0
         },
@@ -337,7 +337,7 @@
           "ephemeral_5m_input_tokens": 0,
           "ephemeral_1h_input_tokens": 0
         },
-        "output_tokens": 834,
+        "output_tokens": 850,
         "output_tokens_details": {
           "thinking_tokens": 0
         },
@@ -404,7 +404,7 @@
           "ephemeral_5m_input_tokens": 0,
           "ephemeral_1h_input_tokens": 0
         },
-        "output_tokens": 494,
+        "output_tokens": 475,
         "output_tokens_details": {
           "thinking_tokens": 0
         },
@@ -424,16 +424,8 @@
           "chars": 5479
         }
       ],
-      "accepted": 0,
-      "rejected": [
-        {
-          "name": "Step Ahead Career Forum (Khutwa)",
-          "source_url": "https://astepahead.cc/",
-          "reasons": [
-            "الدليل لا يذكر تاريخ البداية"
-          ]
-        }
-      ],
+      "accepted": 1,
+      "rejected": [],
       "model": "claude-haiku-5-5",
       "usage": {
         "input_tokens": 5357,
@@ -443,7 +435,7 @@
           "ephemeral_5m_input_tokens": 0,
           "ephemeral_1h_input_tokens": 0
         },
-        "output_tokens": 211,
+        "output_tokens": 245,
         "output_tokens_details": {
           "thinking_tokens": 0
         },
@@ -491,15 +483,31 @@
       "pages": [
         {
           "url": "https://ksa.hrleadersconference.com/",
-          "ok": false,
+          "ok": true,
           "thin": false,
-          "chars": 0,
-          "error": "HTTP 403"
+          "chars": 1999
         }
       ],
-      "accepted": 0,
+      "accepted": 1,
       "rejected": [],
-      "error": "لا توجد صفحة قابلة للقراءة (قد تكون محمّلة بالجافاسكربت أو محجوبة)"
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 2651,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 269,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
     },
     {
       "id": "disc-exito-e-com",
@@ -555,7 +563,7 @@
           "ephemeral_5m_input_tokens": 0,
           "ephemeral_1h_input_tokens": 0
         },
-        "output_tokens": 335,
+        "output_tokens": 319,
         "output_tokens_details": {
           "thinking_tokens": 0
         },
@@ -579,13 +587,137 @@
       "accepted": 0,
       "rejected": [],
       "error": "لا توجد صفحة قابلة للقراءة (قد تكون محمّلة بالجافاسكربت أو محجوبة)"
+    },
+    {
+      "id": "disc-ksa-futurehrld-com",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://ksa.futurehrld.com/",
+          "ok": true,
+          "thin": false,
+          "chars": 13828
+        }
+      ],
+      "accepted": 1,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 8637,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 266,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
+    },
+    {
+      "id": "disc-uj-edu-sa",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://www.uj.edu.sa/en/alumni",
+          "ok": true,
+          "thin": false,
+          "chars": 13486
+        }
+      ],
+      "accepted": 0,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 6228,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 33,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 0
+    },
+    {
+      "id": "disc-alumni-iu-edu-sa",
+      "discovered": true,
+      "pages": [
+        {
+          "url": "https://alumni.iu.edu.sa/careermeet/",
+          "ok": true,
+          "thin": false,
+          "chars": 2529
+        }
+      ],
+      "accepted": 1,
+      "rejected": [],
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 3454,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 304,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "returned": 1
     }
   ],
+  "discovery": {
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 234074,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 2542,
+      "output_tokens_details": {
+        "thinking_tokens": 1054
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard",
+      "server_tool_use": {
+        "web_search_requests": 12,
+        "web_fetch_requests": 0
+      }
+    },
+    "found": [
+      "https://ksa.futurehrld.com/",
+      "https://www.uj.edu.sa/en/alumni",
+      "https://alumni.iu.edu.sa/careermeet/"
+    ]
+  },
   "summary": {
-    "added": 8,
+    "added": 3,
     "updated": 0,
-    "unchanged": 2,
-    "total": 10,
+    "unchanged": 10,
+    "total": 17,
     "demoRemoved": 0
   }
 }
