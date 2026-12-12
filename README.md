@@ -61,6 +61,13 @@ node scripts/collector/collect.mjs --discover       # + اكتشاف منظّم�
 المطلوب مرة واحدة: مستودع GitHub، ثم Settings ← Secrets ← `ANTHROPIC_API_KEY`، وSettings ← Pages ← Source: GitHub Actions،
 وSettings ← Variables ← `SITE_URL` (عنوان الموقع النهائي ليعمل رابط الاشتراك بالتقويم).
 
+## كتيب الفعاليات (PDF)
+
+الصفحة `src/pages/booklet.astro` (A4: غلاف، خريطة بدبابيس مرقّمة، بطاقات تفصيلية مع رمز QR لكل رابط) تُحوَّل إلى
+`/hr-events-booklet.pdf` بعد كل بناء عبر `scripts/make-booklet.mjs` (يستخدم Chrome/Edge المثبّت، بلا تنزيل متصفح).
+يضم الكتيب القادمة فقط، ويستثني التجريبية والملغاة واقتراحات الزوار غير المعتمدة.
+محلياً: `npm run build` ثم `npm run booklet`. إحداثيات المدن في `src/data/saudi-map.json` (عند إضافة مدينة جديدة لـ `cities.json` أضف إحداثياتها هناك).
+
 ## اقتراحات الزوار
 
 زر «اقترح فعالية» يفتح نافذة (اسم + رابط) ويرسلها الزائر مباشرةً دون حساب، عبر وسيط صغير `worker/suggest-worker.js`

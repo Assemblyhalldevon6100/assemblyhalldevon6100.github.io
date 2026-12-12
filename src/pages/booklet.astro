@@ -1,0 +1,210 @@
+---
+// كتيب الفعاليات القادمة (A4). يُحوَّل إلى PDF بعد البناء عبر scripts/make-booklet.mjs
+// ويُحفظ في dist/hr-events-booklet.pdf. الصفحة نفسها قابلة للطباعة من المتصفح.
+import QRCode from 'qrcode';
+import map from '../data/saudi-map.json';
+import { events, formatRange, formatDay, REGIONS, TYPES, STATUSES } from '../lib/events';
+
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+// فقط الفعاليات الحقيقية المعتمدة: لا تجريبية ولا ملغاة ولا اقتراحات زوار غير معتمدة
+const list = events
+  .filter((e) => e.end >= today && !e.demo && !e.suggested && e.status !== 'cancelled')
+  .map((e, i) => ({ ...e, n: i + 1 }));
+
+const site = Astro.site?.href ?? '';
+const qr = (url: string) => QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#221c4f', light: '#0000' } });
+const siteQr = site ? await qr(site) : '';
+const withQr = await Promise.all(list.map(async (e) => ({ ...e, qr: e.official_url ? await qr(e.official_url) : '' })));
+
+// دبابيس الخريطة: فعاليات المدينة الواحدة تُوزَّع على حلقة صغيرة حتى لا تتراكب
+// نصف قطر الحلقة بحيث لا يتلامس دبوسان متجاوران (قطر الدبوس 30 وحدة)
+const ringRadius = (n: number) => Math.ceil(15 / Math.sin(Math.PI / n)) + 8;
+const byCity = new Map<string, typeof list>();
+for (const e of list) byCity.set(e.city, [...(byCity.get(e.city) ?? []), e]);
+const pins = [...byCity.entries()].flatMap(([city, items]) => {
+  const [cx, cy] = (map.cities as Record<string, number[]>)[city];
+  return items.map((e, i) => {
+    if (items.length === 1) return { n: e.n, x: cx, y: cy };
+    const a = (-90 + (360 / items.length) * i) * Math.PI / 180;
+    const r = ringRadius(items.length);
+    return { n: e.n, x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+  });
+});
+const labels = [...byCity.keys()].map((city) => {
+  const [x, y] = (map.cities as Record<string, number[]>)[city];
+  const n = byCity.get(city)!.length;
+  return { city, x, y: y + (n > 1 ? ringRadius(n) + 34 : 38) };
+});
+const allDots = Object.values(map.cities as Record<string, number[]>);
+
+const PER_PAGE = 4;
+const pages: (typeof withQr)[] = [];
+for (let i = 0; i < withQr.length; i += PER_PAGE) pages.push(withQr.slice(i, i + PER_PAGE));
+const totalPages = 2 + pages.length;
+const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const cities = byCity.size;
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>كتيب فعاليات الموارد البشرية في السعودية</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- 1) الغلاف -->
+    <section class="page cover">
+      <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+      <div class="cover-in">
+        <p class="eyebrow">الموارد البشرية · المملكة العربية السعودية</p>
+        <h1>كتيب فعاليات<br /><span>الموارد البشرية</span></h1>
+        <p class="lead">معارض ومؤتمرات وملتقيات توظيف قادمة، بتواريخها من مصادرها الرسمية.</p>
+        <div class="stats">
+          <div><b>{list.length}</b><span>فعالية قادمة</span></div>
+          <div><b>{cities}</b><span>{cities === 1 ? 'مدينة' : 'مدن'}</span></div>
+        </div>
+      </div>
+      <div class="cover-foot">
+        <div>
+          <p class="when">إصدار {formatDay(today)}</p>
+          {site && <p class="url" dir="ltr">{shortUrl(site)}</p>}
+          <p class="note">الكتيب نسخة بتاريخ الإصدار أعلاه، والمواعيد قد تتغير. للتحديثات الحيّة افتح الموقع أو امسح الرمز.</p>
+        </div>
+        {siteQr && <div class="qr big" set:html={siteQr} />}
+      </div>
+    </section>
+
+    <!-- 2) الخريطة والفهرس -->
+    <section class="page">
+      <header class="ph"><h2>خريطة الفعاليات</h2><span class="tag">{list.length} فعالية</span></header>
+      {list.length === 0 ? (
+        <p class="empty">لا توجد فعاليات قادمة معتمدة حالياً.</p>
+      ) : (
+        <>
+          <div class="map">
+            <svg viewBox={`0 0 ${map.w} ${map.h}`} role="img" aria-label="خريطة المملكة العربية السعودية وعليها مواقع الفعاليات القادمة">
+              <path d={map.path} class="land" />
+              {allDots.map(([x, y]) => <circle cx={x} cy={y} r="3.5" class="dot" />)}
+              {labels.map((l) => <text x={l.x} y={l.y} class="city" text-anchor="middle">{l.city}</text>)}
+              {pins.map((p) => (
+                <g>
+                  <circle cx={p.x} cy={p.y} r="15" class="pin" />
+                  <text x={p.x} y={p.y + 6} class="pin-n" text-anchor="middle">{p.n}</text>
+                </g>
+              ))}
+            </svg>
+          </div>
+          <ol class="index">
+            {list.map((e) => (
+              <li>
+                <i>{e.n}</i>
+                <span class="nm">{e.name_ar}</span>
+                <span class="mt">{e.city} · {formatRange(e.start, e.end)}</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <footer class="pf"><span>المواعيد قد تتغير، تأكد من الموقع الرسمي قبل الحضور.</span><span dir="ltr">2 / {totalPages}</span></footer>
+    </section>
+
+    <!-- 3+) تفاصيل الفعاليات -->
+    {pages.map((chunk, pi) => (
+      <section class="page">
+        <header class="ph"><h2>تفاصيل الفعاليات</h2><span class="tag" dir="ltr">{chunk[0].n} – {chunk[chunk.length - 1].n}</span></header>
+        <div class="cards">
+          {chunk.map((e) => (
+            <article class="card">
+              <div class="num">{e.n}</div>
+              <div class="body">
+                <div class="meta">
+                  <span class="chip">{TYPES[e.type]}</span>
+                  {e.status !== 'confirmed' && <span class="chip warn">{STATUSES[e.status]}</span>}
+                </div>
+                <h3>{e.name_ar}</h3>
+                <p class="when">{formatRange(e.start, e.end)}</p>
+                <p class="where">{e.city} · {REGIONS[e.region]}{e.venue ? ` · ${e.venue}` : ''}</p>
+                {e.organizer && <p class="org">تنظيم: {e.organizer}</p>}
+                {e.status === 'tentative' && <p class="warnline">التاريخ مبدئي، تأكد من صفحة المنظّم قبل الحضور.</p>}
+                {e.official_url && <p class="link" dir="ltr">{shortUrl(e.official_url)}</p>}
+              </div>
+              {e.qr && <div class="qr" set:html={e.qr} />}
+            </article>
+          ))}
+        </div>
+        <footer class="pf"><span>المواعيد قد تتغير، تأكد من الموقع الرسمي قبل الحضور.</span><span dir="ltr">{3 + pi} / {totalPages}</span></footer>
+      </section>
+    ))}
+  </body>
+</html>
+
+<style is:global>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #15112e; background: #e9e6f5; line-height: 1.6; }
+  .page { position: relative; width: 210mm; height: 297mm; margin: 0 auto 8mm; background: #fbfaff; overflow: hidden; page-break-after: always; break-after: page; padding: 16mm 15mm 18mm; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  @media print { body { background: none; } .page { margin: 0; } }
+
+  /* الغلاف */
+  .cover { background: radial-gradient(120% 90% at 85% 0%, #54479a 0%, #221c4f 45%, #161237 100%); color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 24mm 20mm 20mm; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(2px); }
+  .o1 { width: 120mm; height: 120mm; inset-inline-start: -40mm; bottom: -30mm; background: radial-gradient(circle at 35% 35%, #aa9de3, #6a5bb855 60%, transparent 70%); opacity: .55; }
+  .o2 { width: 55mm; height: 55mm; inset-inline-end: 12mm; top: 38mm; border: 1.2mm solid #c3b9ee66; }
+  .o3 { width: 22mm; height: 22mm; inset-inline-end: 52mm; top: 78mm; background: #c3b9ee; opacity: .5; }
+  .cover-in { position: relative; margin-top: 30mm; }
+  .eyebrow { font-size: 11pt; letter-spacing: 0; color: #c3b9ee; margin-bottom: 8mm; font-weight: 500; }
+  .cover h1 { font-size: 40pt; line-height: 1.25; font-weight: 700; }
+  .cover h1 span { background: linear-gradient(90deg, #d9d2f4, #aa9de3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { margin-top: 9mm; font-size: 14pt; color: #d9d2f4; max-width: 120mm; }
+  .stats { display: flex; gap: 10mm; margin-top: 16mm; }
+  .stats div { padding: 5mm 8mm; border: .3mm solid #c3b9ee55; border-radius: 6mm; background: #ffffff10; }
+  .stats b { display: block; font-size: 30pt; line-height: 1.1; font-weight: 700; }
+  .stats span { font-size: 10.5pt; color: #d9d2f4; }
+  .cover-foot { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+  .cover-foot .when { font-size: 13pt; font-weight: 600; }
+  .cover-foot .url { font-size: 12pt; color: #d9d2f4; text-align: right; margin-top: 1mm; }
+  .cover-foot .note { margin-top: 4mm; font-size: 9.5pt; color: #c3b9ee; max-width: 110mm; }
+  .qr svg { display: block; width: 100%; height: 100%; }
+  .qr.big { width: 34mm; height: 34mm; background: #fff; border-radius: 4mm; padding: 3mm; flex: none; }
+
+  /* رأس وتذييل الصفحات */
+  .ph { display: flex; justify-content: space-between; align-items: center; padding-bottom: 4mm; border-bottom: .4mm solid #e6e2f3; margin-bottom: 6mm; }
+  .ph h2 { font-size: 20pt; color: #221c4f; font-weight: 700; }
+  .tag { font-size: 10pt; background: #ebe7f8; color: #54479a; padding: 1mm 4mm; border-radius: 99px; font-weight: 600; }
+  .pf { position: absolute; inset-inline: 15mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #4a4566; border-top: .3mm solid #e6e2f3; padding-top: 2.5mm; }
+  .empty { margin-top: 30mm; text-align: center; color: #4a4566; font-size: 13pt; }
+
+  /* الخريطة */
+  .map { background: linear-gradient(160deg, #f5f3fd, #ebe7f8); border-radius: 6mm; padding: 4mm; }
+  .map svg { display: block; width: 100%; height: auto; max-height: 152mm; }
+  .land { fill: #d9d2f4; stroke: #8d7fd2; stroke-width: 2; stroke-linejoin: round; }
+  .dot { fill: #aa9de3; opacity: .7; }
+  .city { font-size: 21px; font-weight: 600; fill: #221c4f; paint-order: stroke; stroke: #ebe7f8; stroke-width: 5px; }
+  .pin { fill: #54479a; stroke: #fff; stroke-width: 3; }
+  .pin-n { font-size: 18px; font-weight: 700; fill: #fff; }
+  .index { list-style: none; columns: 2; column-gap: 8mm; margin-top: 6mm; }
+  .index li { break-inside: avoid; display: grid; grid-template-columns: 7mm 1fr; column-gap: 2.5mm; margin-bottom: 2.6mm; }
+  .index i { grid-row: span 2; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: #54479a; color: #fff; font-style: normal; font-size: 8.5pt; font-weight: 700; display: grid; place-items: center; margin-top: .5mm; }
+  .index .nm { font-size: 9.5pt; font-weight: 600; line-height: 1.35; }
+  .index .mt { font-size: 8.5pt; color: #4a4566; }
+
+  /* البطاقات */
+  .cards { display: grid; gap: 4.5mm; }
+  .card { display: grid; grid-template-columns: 12mm 1fr 25mm; gap: 4mm; align-items: start; background: #fff; border: .3mm solid #e6e2f3; border-radius: 5mm; padding: 4.5mm 5mm; break-inside: avoid; height: 53mm; overflow: hidden; }
+  .num { width: 10mm; height: 10mm; border-radius: 50%; background: #54479a; color: #fff; font-weight: 700; font-size: 12pt; display: grid; place-items: center; }
+  .meta { display: flex; gap: 2mm; margin-bottom: 1.5mm; }
+  .chip { font-size: 8pt; background: #ebe7f8; color: #54479a; padding: .4mm 2.5mm; border-radius: 99px; font-weight: 600; }
+  .chip.warn { background: #fff1d6; color: #7a4510; }
+  .card h3 { font-size: 13pt; line-height: 1.35; color: #221c4f; }
+  .card .when { font-size: 10.5pt; font-weight: 600; color: #54479a; margin-top: 1mm; }
+  .card .where, .card .org { font-size: 9pt; color: #4a4566; }
+  .warnline { font-size: 8.5pt; color: #7a4510; margin-top: 1mm; }
+  .link { font-size: 8.5pt; color: #6a5bb8; margin-top: 1.5mm; text-align: right; word-break: break-all; }
+  .card .qr { width: 24mm; height: 24mm; }
+</style>
